@@ -5,8 +5,10 @@ declare(strict_types=1);
 
 namespace Doom;
 
+use Doom\Graphics\Flat;
 use Doom\Graphics\PatchTable;
 use Doom\Graphics\TextureXList;
+use Illuminate\Support\Collection;
 use Shufflingpixels\IO\BinaryReader;
 use Shufflingpixels\IO\File;
 
@@ -72,5 +74,19 @@ class Archive
         return $entry !== null
             ? TextureXList::read(BinaryReader::string($this->readEntry($entry)))
             : null;
+    }
+
+    /**
+     * Returns all flat lumps found between F_START and F_END namespace markers.
+     */
+    public function flats(): Collection
+    {
+        return $this->directory
+            ->between('F_START', 'F_END')
+            ->filter(fn (ArchiveEntry $e) => $e->size > 0)
+            ->map(fn (ArchiveEntry $e) => new Flat(
+                name: $e->name,
+                pixels: $this->readEntry($e),
+            ));
     }
 }

@@ -24,6 +24,20 @@ class Directory extends Collection
     }
 
     /**
+     * Returns entries positioned between two named namespace marker lumps (markers excluded).
+     */
+    public function between(string $start, string $end): static
+    {
+        $inside = false;
+
+        return $this->filter(function (ArchiveEntry $entry) use ($start, $end, &$inside) {
+            if ($entry->name === $start) { $inside = true;  return false; }
+            if ($entry->name === $end)   { $inside = false; return false; }
+            return $inside;
+        })->values();
+    }
+
+    /**
      * Reads num_lumps directory entries from the reader's current position.
      */
     public static function read(BinaryReader $reader, int $num_lumps): self

@@ -1,0 +1,53 @@
+<?php
+
+use Doom\Archive;
+use Doom\ArchiveEntry;
+use Doom\Directory;
+use Shufflingpixels\IO\File;
+use Shufflingpixels\IO\FileMode;
+
+$wad_path = __DIR__ . '/../data/test.wad';
+
+describe('Directory', function () use ($wad_path) {
+    it('between() returns entries between named markers, excluding the markers', function () use ($wad_path) {
+        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+
+        $patches = $archive->directory->between('P_START', 'P_END');
+
+        expect($patches)->toBeInstanceOf(Directory::class)
+            ->toHaveCount(3);
+
+        expect($patches->pluck('name')->all())->toBe(['S3DUMMY', 'O18_0U_0', 'O18_0U_1']);
+    });
+
+    it('between() does not include the marker lumps themselves', function () use ($wad_path) {
+        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+
+        $archive->directory->between('P_START', 'P_END')->each(function (ArchiveEntry $e) {
+            expect($e->name)->not->toBe('P_START')->not->toBe('P_END');
+        });
+    });
+
+    it('between() returns an empty Directory when markers are absent', function () use ($wad_path) {
+        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+
+        expect($archive->directory->between('F_START', 'F_END'))->toBeEmpty();
+    });
+
+    it('between() collects entries across multiple non-nested marker blocks', function () {
+        $entries = new Directory([
+            new ArchiveEntry('F_START', 0, 0),
+            new ArchiveEntry('FLAT1',   0, 4096),
+            new ArchiveEntry('F_END',   0, 0),
+            new ArchiveEntry('OTHER',   0, 100),
+            new ArchiveEntry('F_START', 0, 0),
+            new ArchiveEntry('FLAT2',   0, 4096),
+            new ArchiveEntry('F_END',   0, 0),
+        ]);
+
+        $result = $entries->between('F_START', 'F_END');
+
+        expect($result)->toHaveCount(2);
+        expect($result->pluck('name')->all())->toBe(['FLAT1', 'FLAT2']);
+    });
+});
