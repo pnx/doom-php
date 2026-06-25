@@ -17,8 +17,8 @@ foreach ($pnames as $patch) {
 foreach ($wad->textureList() as $texture) {
     printf("Texture: %s\n", $texture->name);
     foreach ($texture->patches as $patch) {
-        $name = $pnames[$patch['patch']];
+        $name = $pnames[$patch->patch];
         printf("    Patch: %s @ %dx%d\n", 
-            $name, $patch['origin_x'], $patch['origin_y']);
+            $name, $patch->origin_x, $patch->origin_y);
     }
 }

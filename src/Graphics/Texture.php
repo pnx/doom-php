@@ -8,12 +8,10 @@ use Shufflingpixels\IO\BinaryReader;
 
 /**
  * A single texture definition — a named grid composed of one or more patch placements.
- *
- * Each entry in $patches is ['origin_x' => int, 'origin_y' => int, 'patch' => int],
- * where 'patch' is an index into the PatchTable.
  */
 class Texture
 {
+    /** @param TexturePatch[] $patches */
     public function __construct(
         public readonly string $name,
         public readonly int $width,
@@ -35,11 +33,11 @@ class Texture
 
         $patches = [];
         for ($i = 0; $i < $patch_count; $i++) {
-            $patches[] = [
-                'origin_x' => $reader->readInt16LE(),
-                'origin_y' => $reader->readInt16LE(),
-                'patch'    => $reader->readInt16LE(),
-            ];
+            $patches[] = new TexturePatch(
+                origin_x: $reader->readInt16LE(),
+                origin_y: $reader->readInt16LE(),
+                patch:    $reader->readInt16LE(),
+            );
             $reader->read(4); // step_dir + colormap (unused)
         }
 

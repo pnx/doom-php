@@ -2,6 +2,7 @@
 
 use Doom\Archive;
 use Doom\Graphics\Texture;
+use Doom\Graphics\TexturePatch;
 use Doom\Graphics\TextureXList;
 use Shufflingpixels\IO\BinaryReader;
 use Shufflingpixels\IO\File;
@@ -41,11 +42,12 @@ describe('TextureXList', function () use ($wad_path) {
         });
     });
 
-    it('patch references are valid indices into the patch table', function () {
+    it('patch placements are TexturePatch instances with valid indices', function () {
         $this->list->each(function (Texture $t) {
             expect($t->patches)->not->toBeEmpty();
             foreach ($t->patches as $p) {
-                expect($p['patch'])->toBeGreaterThanOrEqual(0);
+                expect($p)->toBeInstanceOf(TexturePatch::class)
+                    ->and($p->patch)->toBeGreaterThanOrEqual(0);
             }
         });
     });
