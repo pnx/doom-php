@@ -15,7 +15,7 @@ use Shufflingpixels\IO\BinaryReader;
 class PatchTable extends Collection
 {
     /**
-     * Reads a PNAMES lump from the reader's current position.
+     * Reads a PNAMES lump from a BinaryReader.
      */
     public static function read(BinaryReader $reader): self
     {

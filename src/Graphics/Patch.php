@@ -23,11 +23,10 @@ class Patch
     ) {}
 
     /**
-     * Reads a patch from the reader's current position.
+     * Reads a patch from a BinaryReader
      */
     public static function read(BinaryReader $reader): self
     {
-        $start       = $reader->tell();
         $width       = $reader->readUInt16LE();
         $height      = $reader->readUInt16LE();
         $left_offset = $reader->readInt16LE();
@@ -37,12 +36,11 @@ class Patch
 
         $lump_size = $reader->length();
 
-        $columns = $col_offsets->map(static function (int $offset) use ($reader, $start, $lump_size) {
-            $abs = $start + $offset;
-            if ($abs < 0 || $abs >= $lump_size) {
+        $columns = $col_offsets->map(static function (int $offset) use ($reader, $lump_size) {
+            if ($offset < 0 || $offset >= $lump_size) {
                 throw new \InvalidArgumentException("Column offset {$offset} is out of lump bounds");
             }
-            $reader->seek($abs);
+            $reader->seek($offset);
 
             $posts = [];
             while (($top_delta = $reader->readUInt8()) !== 0xFF) {

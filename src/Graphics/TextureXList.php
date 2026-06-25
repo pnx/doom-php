@@ -15,11 +15,10 @@ use Shufflingpixels\IO\BinaryReader;
 class TextureXList extends Collection
 {
     /**
-     * Reads a TEXTUREX lump from the reader's current position.
+     * Reads a TEXTUREX lump from a BinaryReader
      */
     public static function read(BinaryReader $reader): self
     {
-        $start = $reader->tell();
         $count = $reader->readInt32LE();
 
         $offsets = [];
@@ -31,11 +30,10 @@ class TextureXList extends Collection
 
         $textures = [];
         foreach ($offsets as $offset) {
-            $abs = $start + $offset;
-            if ($abs < 0 || $abs >= $lump_size) {
+            if ($offset < 0 || $offset >= $lump_size) {
                 throw new \InvalidArgumentException("Texture offset {$offset} is out of lump bounds");
             }
-            $reader->seek($abs);
+            $reader->seek($offset);
             $textures[] = Texture::read($reader);
         }
 

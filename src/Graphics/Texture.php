@@ -20,7 +20,7 @@ class Texture
     ) {}
 
     /**
-     * Reads a texture definition from the reader's current position.
+     * Reads a texture definition from a BinaryReader.
      */
     public static function read(BinaryReader $reader): self
     {
