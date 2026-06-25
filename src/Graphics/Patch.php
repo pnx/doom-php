@@ -41,9 +41,9 @@ class Patch
             $posts = [];
             while (($top_delta = $reader->readUInt8()) !== 0xFF) {
                 $length = $reader->readUInt8();
-                $reader->read(1);
+                $reader->readUInt8(); // padding byte (ignored)
                 $posts[] = ['top_delta' => $top_delta, 'pixels' => $reader->read($length)];
-                $reader->read(1);
+                $reader->readUInt8(); // padding byte (ignored)
             }
 
             return $posts;
