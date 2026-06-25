@@ -51,25 +51,26 @@ class Archive
     }
 
     /**
-     * Parses the PNAMES lump into a PatchTable.
+     * Parses the PNAMES lump into a PatchTable, or null if the lump is absent.
      */
-    public function patchTable(): PatchTable
+    public function patchTable(): ?PatchTable
     {
         $entry = $this->directory->byName('PNAMES');
-        $this->reader->seek($entry->offset);
 
-        return PatchTable::read($this->reader);
+        return $entry !== null
+            ? PatchTable::read(BinaryReader::string($this->readEntry($entry)))
+            : null;
     }
 
     /**
-     * Parses a TEXTUREX lump into a TextureXList.
+     * Parses a TEXTUREX lump into a TextureXList, or null if the lump is absent.
      */
-    public function textureList(int $index = 1): TextureXList
+    public function textureList(int $index = 1): ?TextureXList
     {
-        $name = sprintf("TEXTURE%d", $index);
-        $entry = $this->directory->byName($name);
-        $this->reader->seek($entry->offset);
+        $entry = $this->directory->byName(sprintf('TEXTURE%d', $index));
 
-        return TextureXList::read($this->reader);
+        return $entry !== null
+            ? TextureXList::read(BinaryReader::string($this->readEntry($entry)))
+            : null;
     }
 }

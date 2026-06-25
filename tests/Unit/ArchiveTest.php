@@ -28,15 +28,29 @@ describe('Archive', function () use ($wad_path) {
         expect($archive->readEntry($entry))->toBeString()->toHaveLength($entry->size);
     });
 
-    it('returns a PatchTable from patchTable()', function () use ($wad_path) {
+    it('returns a PatchTable when PNAMES lump exists', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
 
         expect($archive->patchTable())->toBeInstanceOf(PatchTable::class)->not->toBeEmpty();
     });
 
-    it('returns a TextureXList from textureList()', function () use ($wad_path) {
+    it('returns null from patchTable() when PNAMES is absent', function () {
+        $reader = \Shufflingpixels\IO\BinaryReader::string("IWAD\x00\x00\x00\x00\x0c\x00\x00\x00");
+        $archive = Archive::read($reader);
+
+        expect($archive->patchTable())->toBeNull();
+    });
+
+    it('returns a TextureXList when TEXTURE1 lump exists', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
 
         expect($archive->textureList())->toBeInstanceOf(TextureXList::class)->not->toBeEmpty();
+    });
+
+    it('returns null from textureList() when the lump is absent', function () {
+        $reader = \Shufflingpixels\IO\BinaryReader::string("IWAD\x00\x00\x00\x00\x0c\x00\x00\x00");
+        $archive = Archive::read($reader);
+
+        expect($archive->textureList())->toBeNull();
     });
 });

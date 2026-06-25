@@ -13,10 +13,7 @@ describe('Patch', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
         $entry = $archive->directory->byName('S3DUMMY');
 
-        $reader = new BinaryReader(File::open($wad_path, FileMode::READ));
-        $reader->seek($entry->offset);
-
-        $this->patch = Patch::read($reader);
+        $this->patch = Patch::read(BinaryReader::string($archive->readEntry($entry)));
     });
 
     it('has positive width and height', function () {
