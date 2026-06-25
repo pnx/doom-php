@@ -48,4 +48,10 @@ describe('TextureXList', function () use ($wad_path) {
             }
         });
     });
+
+    it('throws on a texture offset that exceeds lump bounds', function () {
+        // count=1, offset=9999 (past end of lump)
+        $data = pack('V', 1) . pack('V', 9999);
+        TextureXList::read(BinaryReader::string($data));
+    })->throws(\InvalidArgumentException::class);
 });

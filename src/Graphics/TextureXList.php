@@ -27,9 +27,15 @@ class TextureXList extends Collection
             $offsets[] = $reader->readInt32LE();
         }
 
+        $lump_size = $reader->length();
+
         $textures = [];
         foreach ($offsets as $offset) {
-            $reader->seek($start + $offset);
+            $abs = $start + $offset;
+            if ($abs < 0 || $abs >= $lump_size) {
+                throw new \InvalidArgumentException("Texture offset {$offset} is out of lump bounds");
+            }
+            $reader->seek($abs);
             $textures[] = Texture::read($reader);
         }
 

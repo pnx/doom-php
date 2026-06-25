@@ -33,4 +33,10 @@ describe('Patch', function () use ($wad_path) {
             }
         });
     });
+
+    it('throws on a column offset that exceeds lump bounds', function () {
+        // width=1, height=1, left=0, top=0, col_offset=9999 (past end of lump)
+        $data = "\x01\x00\x01\x00\x00\x00\x00\x00" . pack('V', 9999);
+        Patch::read(BinaryReader::string($data));
+    })->throws(\InvalidArgumentException::class);
 });

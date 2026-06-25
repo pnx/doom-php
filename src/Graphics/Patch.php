@@ -35,8 +35,14 @@ class Patch
 
         $col_offsets = Collection::times($width, $reader->readInt32LE(...));
 
-        $columns = $col_offsets->map(static function (int $offset) use ($reader, $start) {
-            $reader->seek($start + $offset);
+        $lump_size = $reader->length();
+
+        $columns = $col_offsets->map(static function (int $offset) use ($reader, $start, $lump_size) {
+            $abs = $start + $offset;
+            if ($abs < 0 || $abs >= $lump_size) {
+                throw new \InvalidArgumentException("Column offset {$offset} is out of lump bounds");
+            }
+            $reader->seek($abs);
 
             $posts = [];
             while (($top_delta = $reader->readUInt8()) !== 0xFF) {
