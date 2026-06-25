@@ -16,7 +16,7 @@ use Shufflingpixels\IO\BinaryReader;
 class Directory extends Collection
 {
     /**
-     * Find the first entry by name.
+     * Find the first entry by name. Returns null if lump is missing.
      */
     public function byName(string $name) : ?ArchiveEntry
     {
