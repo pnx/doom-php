@@ -11,7 +11,7 @@ $wad_path = __DIR__ . '/../../data/test.wad';
 describe('Patch', function () use ($wad_path) {
     beforeEach(function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
-        $entry = $archive->directory->firstWhere('name', 'S3DUMMY');
+        $entry = $archive->directory->byName('S3DUMMY');
 
         $reader = new BinaryReader(File::open($wad_path, FileMode::READ));
         $reader->seek($entry->offset);

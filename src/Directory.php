@@ -16,6 +16,14 @@ use Shufflingpixels\IO\BinaryReader;
 class Directory extends Collection
 {
     /**
+     * Find the first entry by name.
+     */
+    public function byName(string $name) : ?ArchiveEntry
+    {
+        return $this->firstWhere('name', $name);
+    }
+
+    /**
      * Reads num_lumps directory entries from the reader's current position.
      */
     public static function read(BinaryReader $reader, int $num_lumps): self
