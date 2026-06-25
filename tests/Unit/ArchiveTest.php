@@ -3,6 +3,8 @@
 use Doom\Archive;
 use Doom\ArchiveEntry;
 use Doom\Directory;
+use Doom\Graphics\PatchTable;
+use Doom\Graphics\TextureXList;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
@@ -24,5 +26,17 @@ describe('Archive', function () use ($wad_path) {
 
         expect($entry)->not->toBeNull();
         expect($archive->readEntry($entry))->toBeString()->toHaveLength($entry->size);
+    });
+
+    it('returns a PatchTable from patchTable()', function () use ($wad_path) {
+        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+
+        expect($archive->patchTable())->toBeInstanceOf(PatchTable::class)->not->toBeEmpty();
+    });
+
+    it('returns a TextureXList from textureList()', function () use ($wad_path) {
+        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+
+        expect($archive->textureList())->toBeInstanceOf(TextureXList::class)->not->toBeEmpty();
     });
 });
