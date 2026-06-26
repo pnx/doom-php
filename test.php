@@ -9,6 +9,10 @@ require_once 'vendor/autoload.php';
 $file = File::open('tests/data/test.wad', FileMode::READ);
 $wad = Archive::open($file);
 
+foreach ($wad->flats() as $flat) {
+    printf("Flat: %s\n", $flat->name);
+}
+
 $pnames = $wad->patchTable();
 foreach ($pnames as $patch) {
     printf("Patch: %s\n", $patch);
