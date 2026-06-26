@@ -25,7 +25,7 @@ describe('Archive', function () use ($wad_path) {
         $entry = $archive->directory->first(fn (ArchiveEntry $e) => $e->size > 0);
 
         expect($entry)->not->toBeNull();
-        expect($archive->readEntry($entry))->toBeString()->toHaveLength($entry->size);
+        expect($archive->readEntryString($entry))->toBeString()->toHaveLength($entry->size);
     });
 
     it('returns a PatchTable when PNAMES lump exists', function () use ($wad_path) {

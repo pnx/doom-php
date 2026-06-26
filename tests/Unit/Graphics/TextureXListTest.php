@@ -15,7 +15,7 @@ describe('TextureXList', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
         $entry = $archive->directory->byName('TEXTURE1');
 
-        $this->list = TextureXList::read(BinaryReader::string($archive->readEntry($entry)));
+        $this->list = TextureXList::read($archive->readEntry($entry));
     });
 
     it('contains the expected number of textures', function () {

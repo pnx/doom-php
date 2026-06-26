@@ -13,7 +13,7 @@ describe('PatchTable', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
         $entry = $archive->directory->byName('PNAMES');
 
-        $this->table = PatchTable::read(BinaryReader::string($archive->readEntry($entry)));
+        $this->table = PatchTable::read($archive->readEntry($entry));
     });
 
     it('contains the expected number of patch names', function () {

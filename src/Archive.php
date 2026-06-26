@@ -11,6 +11,7 @@ use Doom\Graphics\Sprite;
 use Doom\Graphics\TextureXList;
 use Illuminate\Support\Collection;
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 
 use function sprintf;
@@ -46,11 +47,16 @@ class Archive
     /**
      * Reads and returns the raw lump data for a given entry.
      */
-    public function readEntry(ArchiveEntry $entry): string
+    public function readEntryString(ArchiveEntry $entry): string
     {
         $this->reader->seek($entry->offset);
-
         return $this->reader->read($entry->size);
+    }
+
+    public function readEntry(ArchiveEntry $entry): BinaryReader
+    {
+        $buffer = new Buffer($this->readEntryString($entry));
+        return new BinaryReader($buffer);
     }
 
     /**
@@ -61,7 +67,7 @@ class Archive
         $entry = $this->directory->byName('PNAMES');
 
         return $entry !== null
-            ? PatchTable::read(BinaryReader::string($this->readEntry($entry)))
+            ? PatchTable::read($this->readEntry($entry))
             : null;
     }
 
@@ -73,7 +79,7 @@ class Archive
         $entry = $this->directory->byName(sprintf('TEXTURE%d', $index));
 
         return $entry !== null
-            ? TextureXList::read(BinaryReader::string($this->readEntry($entry)))
+            ? TextureXList::read($this->readEntry($entry))
             : null;
     }
 
@@ -87,7 +93,7 @@ class Archive
             ->filter(fn (ArchiveEntry $e) => $e->size > 0)
             ->map(fn (ArchiveEntry $e) => Sprite::read(
                 $e->name,
-                BinaryReader::string($this->readEntry($e)),
+                $this->readEntry($e),
             ));
     }
 
@@ -101,7 +107,7 @@ class Archive
             ->filter(fn (ArchiveEntry $e) => $e->size > 0)
             ->map(fn (ArchiveEntry $e) => new Flat(
                 name: $e->name,
-                pixels: $this->readEntry($e),
+                pixels: $this->readEntryString($e),
             ));
     }
 }
