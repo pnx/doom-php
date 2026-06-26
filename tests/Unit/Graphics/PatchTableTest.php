@@ -17,7 +17,7 @@ describe('PatchTable', function () use ($wad_path) {
     });
 
     it('contains the expected number of patch names', function () {
-        expect($this->table)->toHaveCount(3);
+        expect($this->table)->toHaveCount(7);
     });
 
     it('contains only non-empty strings without null bytes', function () {
@@ -27,6 +27,9 @@ describe('PatchTable', function () use ($wad_path) {
     });
 
     it('contains the known patch names from the WAD', function () {
-        expect($this->table->all())->toBe(['S3DUMMY', 'O18_0U_0', 'O18_0U_1']);
+        expect($this->table->all())->toBe([
+            'S3DUMMY', 'O18_0U_0', 'O18_0U_1',
+            'O19_1I_0', 'O19_1I_1', 'O19_18_1', 'O19_0U_1',
+        ]);
     });
 });

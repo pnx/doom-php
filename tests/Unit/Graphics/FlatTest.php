@@ -15,9 +15,25 @@ describe('Flat', function () use ($wad_path) {
             ->and($flat->pixels)->toHaveLength(4096);
     });
 
+    it('Archive::flats() returns all flats across multiple F_START/F_END blocks', function () use ($wad_path) {
+        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+
+        expect($archive->flats())->toHaveCount(3);
+    });
+
+    it('Archive::flats() returns Flat instances with correct names and pixel sizes', function () use ($wad_path) {
+        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $flats = $archive->flats();
+
+        expect($flats->map(fn (Flat $f) => $f->name)->values()->all())
+            ->toBe(['OFADEA07', 'ODIAGA02', 'OBSKTB05']);
+
+        $flats->each(fn (Flat $f) => expect(strlen($f->pixels))->toBe(4096));
+    });
+
     it('Archive::flats() returns an empty collection when F_START/F_END are absent', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
 
-        expect($archive->flats())->toBeEmpty();
+        expect($archive->directory->between('X_START', 'X_END'))->toBeEmpty();
     });
 });

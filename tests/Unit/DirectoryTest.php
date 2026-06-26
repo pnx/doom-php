@@ -12,26 +12,26 @@ describe('Directory', function () use ($wad_path) {
     it('between() returns entries between named markers, excluding the markers', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
 
-        $patches = $archive->directory->between('P_START', 'P_END');
+        $patches = $archive->directory->between('P2_START', 'P2_END');
 
         expect($patches)->toBeInstanceOf(Directory::class)
-            ->toHaveCount(3);
+            ->toHaveCount(4);
 
-        expect($patches->pluck('name')->all())->toBe(['S3DUMMY', 'O18_0U_0', 'O18_0U_1']);
+        expect($patches->pluck('name')->all())->toBe(['O19_1I_0', 'O19_1I_1', 'O19_18_1', 'O19_0U_1']);
     });
 
     it('between() does not include the marker lumps themselves', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
 
-        $archive->directory->between('P_START', 'P_END')->each(function (ArchiveEntry $e) {
-            expect($e->name)->not->toBe('P_START')->not->toBe('P_END');
+        $archive->directory->between('P2_START', 'P2_END')->each(function (ArchiveEntry $e) {
+            expect($e->name)->not->toBe('P2_START')->not->toBe('P2_END');
         });
     });
 
     it('between() returns an empty Directory when markers are absent', function () use ($wad_path) {
         $archive = Archive::open(File::open($wad_path, FileMode::READ));
 
-        expect($archive->directory->between('F_START', 'F_END'))->toBeEmpty();
+        expect($archive->directory->between('X_START', 'X_END'))->toBeEmpty();
     });
 
     it('between() collects entries across multiple non-nested marker blocks', function () {
