@@ -7,6 +7,7 @@ namespace Doom;
 
 use Doom\Graphics\Flat;
 use Doom\Graphics\PatchTable;
+use Doom\Graphics\Sprite;
 use Doom\Graphics\TextureXList;
 use Illuminate\Support\Collection;
 use Shufflingpixels\IO\BinaryReader;
@@ -74,6 +75,20 @@ class Archive
         return $entry !== null
             ? TextureXList::read(BinaryReader::string($this->readEntry($entry)))
             : null;
+    }
+
+    /**
+     * Returns all sprite lumps found between S_START and S_END namespace markers.
+     */
+    public function sprites(): Collection
+    {
+        return $this->directory
+            ->between('S_START', 'S_END')
+            ->filter(fn (ArchiveEntry $e) => $e->size > 0)
+            ->map(fn (ArchiveEntry $e) => Sprite::read(
+                $e->name,
+                BinaryReader::string($this->readEntry($e)),
+            ));
     }
 
     /**
