@@ -24,6 +24,9 @@ class Sprite
         public readonly Patch   $patch,
     ) {}
 
+    /**
+     * Reads a sprite lump and parses its name into frame and rotation components.
+     */
     public static function read(string $name, ReadSeekerInterface $reader): self
     {
         return new self(

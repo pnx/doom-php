@@ -27,7 +27,7 @@ class Archive
     ) {}
 
     /**
-     * Read a archive from a BinaryReader
+     * Reads an archive from a ReadSeekerInterface.
      */
     public static function read(ReadSeekerInterface $reader): self
     {
@@ -47,6 +47,9 @@ class Archive
         return $this->reader->read($entry->size);
     }
 
+    /**
+     * Reads lump data for a given entry and returns it as a scoped ReadSeekerInterface.
+     */
     public function readEntry(ArchiveEntry $entry): ReadSeekerInterface
     {
         return new Buffer($this->readEntryString($entry));
@@ -65,7 +68,7 @@ class Archive
     }
 
     /**
-     * Parses a TEXTUREX lump into a TextureXList, or null if the lump is absent.
+     * Parses a TEXTURE1 or TEXTURE2 lump into a TextureXList, or null if the lump is absent.
      */
     public function textureList(int $index = 1): ?TextureXList
     {

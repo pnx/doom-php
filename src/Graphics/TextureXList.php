@@ -16,7 +16,7 @@ use Shufflingpixels\IO\ReadSeekerInterface;
 class TextureXList extends Collection
 {
     /**
-     * Reads a TEXTUREX lump from a Reader
+     * Reads a TEXTUREX lump: offset table followed by texture definitions at those offsets.
      */
     public static function read(ReadSeekerInterface $reader): self
     {

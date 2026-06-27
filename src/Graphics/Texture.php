@@ -42,7 +42,7 @@ class Texture
                 origin_y: $br->readInt16LE(),
                 patch:    $br->readInt16LE(),
             );
-            $br->readInt32LE(); // column directory (unused)
+            $br->readInt32LE(); // step_dir + colormap (unused)
         }
 
         return new self($name, $width, $height, $patches);

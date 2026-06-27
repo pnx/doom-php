@@ -24,7 +24,7 @@ class Patch
     ) {}
 
     /**
-     * Reads a patch from a Reader
+     * Reads a patch lump: header, column offset table, then posts for each column.
      */
     public static function read(ReadSeekerInterface $reader): self
     {

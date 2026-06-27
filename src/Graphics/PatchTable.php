@@ -16,7 +16,7 @@ use Shufflingpixels\IO\ReadSeekerInterface;
 class PatchTable extends Collection
 {
     /**
-     * Reads a PNAMES lump from a BinaryReader.
+     * Reads a PNAMES lump: a count followed by that many 8-byte null-padded patch names.
      */
     public static function read(ReadSeekerInterface $reader): self
     {
