@@ -14,12 +14,14 @@ use Shufflingpixels\IO\BinaryReader;
 use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 
+use Shufflingpixels\IO\ReaderInterface;
+use Shufflingpixels\IO\ReadSeekerInterface;
 use function sprintf;
 
 class Archive
 {
     private function __construct(
-        private readonly BinaryReader $reader,
+        private readonly ReadSeekerInterface $reader,
         public readonly Header $header,
         public readonly Directory $directory
     ) {}
@@ -29,13 +31,13 @@ class Archive
      */
     public static function open(File $file): self
     {
-        return self::read(new BinaryReader($file));
+        return self::read($file);
     }
 
     /**
      * Read a archive from a BinaryReader
      */
-    public static function read(BinaryReader $reader): self
+    public static function read(ReadSeekerInterface $reader): self
     {
         $header = Header::read($reader);
         $reader->seek($header->directory_offset);
@@ -53,10 +55,9 @@ class Archive
         return $this->reader->read($entry->size);
     }
 
-    public function readEntry(ArchiveEntry $entry): BinaryReader
+    public function readEntry(ArchiveEntry $entry): ReadSeekerInterface
     {
-        $buffer = new Buffer($this->readEntryString($entry));
-        return new BinaryReader($buffer);
+        return new Buffer($this->readEntryString($entry));
     }
 
     /**

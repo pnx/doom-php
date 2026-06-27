@@ -7,6 +7,7 @@ namespace Doom\Graphics;
 use Shufflingpixels\IO\BinaryReader;
 
 use function strlen, substr;
+use Shufflingpixels\IO\ReadSeekerInterface;
 
 /**
  * A sprite lump — a patch-format image with a name that encodes frame and rotation metadata.
@@ -23,7 +24,7 @@ class Sprite
         public readonly Patch   $patch,
     ) {}
 
-    public static function read(string $name, BinaryReader $reader): self
+    public static function read(string $name, ReadSeekerInterface $reader): self
     {
         return new self(
             name:            $name,

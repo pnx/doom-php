@@ -5,6 +5,7 @@ use Doom\ArchiveEntry;
 use Doom\Directory;
 use Doom\Graphics\PatchTable;
 use Doom\Graphics\TextureXList;
+use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
@@ -35,8 +36,8 @@ describe('Archive', function () use ($wad_path) {
     });
 
     it('returns null from patchTable() when PNAMES is absent', function () {
-        $reader = \Shufflingpixels\IO\BinaryReader::string("IWAD\x00\x00\x00\x00\x0c\x00\x00\x00");
-        $archive = Archive::read($reader);
+        $buffer = new Buffer("IWAD\x00\x00\x00\x00\x0c\x00\x00\x00");
+        $archive = Archive::read($buffer);
 
         expect($archive->patchTable())->toBeNull();
     });
@@ -48,8 +49,8 @@ describe('Archive', function () use ($wad_path) {
     });
 
     it('returns null from textureList() when the lump is absent', function () {
-        $reader = \Shufflingpixels\IO\BinaryReader::string("IWAD\x00\x00\x00\x00\x0c\x00\x00\x00");
-        $archive = Archive::read($reader);
+        $buffer = new Buffer("IWAD\x00\x00\x00\x00\x0c\x00\x00\x00");
+        $archive = Archive::read($buffer);
 
         expect($archive->textureList())->toBeNull();
     });

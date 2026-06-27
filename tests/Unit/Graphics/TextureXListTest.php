@@ -5,6 +5,7 @@ use Doom\Graphics\Texture;
 use Doom\Graphics\TexturePatch;
 use Doom\Graphics\TextureXList;
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
@@ -51,7 +52,7 @@ describe('TextureXList', function () use ($wad_path) {
 
     it('throws on a texture offset that exceeds lump bounds', function () {
         // count=1, offset=9999 (past end of lump)
-        $data = pack('V', 1) . pack('V', 9999);
-        TextureXList::read(BinaryReader::string($data));
+        $data = new Buffer(pack('V', 1) . pack('V', 9999));
+        TextureXList::read($data);
     })->throws(\InvalidArgumentException::class);
 });

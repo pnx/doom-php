@@ -25,7 +25,7 @@ class ArchiveEntry
     {
         $offset = $reader->readInt32LE();
         $size = $reader->readInt32LE();
-        $name = rtrim($reader->read(8), "\x00");
+        $name = $reader->readPaddedString(8);
 
         return new self(name: $name, offset: $offset, size: $size);
     }

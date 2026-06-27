@@ -3,6 +3,7 @@
 use Doom\Archive;
 use Doom\Header;
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
@@ -19,7 +20,7 @@ describe('Header', function () use ($wad_path) {
     });
 
     it('throws on invalid identification', function () {
-        $reader = BinaryReader::string("XXXX\x00\x00\x00\x00\x00\x00\x00\x00");
+        $reader = new Buffer("XXXX\x00\x00\x00\x00\x00\x00\x00\x00");
         Header::read($reader);
     })->throws(\InvalidArgumentException::class);
 });

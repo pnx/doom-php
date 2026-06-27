@@ -6,6 +6,7 @@ namespace Doom\Graphics;
 
 use Illuminate\Support\Collection;
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\ReadSeekerInterface;
 
 /**
  * A Doom patch lump — column-major graphics stored as vertical runs of palette indices.
@@ -23,31 +24,33 @@ class Patch
     ) {}
 
     /**
-     * Reads a patch from a BinaryReader
+     * Reads a patch from a Reader
      */
-    public static function read(BinaryReader $reader): self
+    public static function read(ReadSeekerInterface $reader): self
     {
-        $width       = $reader->readUInt16LE();
-        $height      = $reader->readUInt16LE();
-        $left_offset = $reader->readInt16LE();
-        $top_offset  = $reader->readInt16LE();
-
-        $col_offsets = Collection::times($width, $reader->readInt32LE(...));
-
         $lump_size = $reader->length();
+        
+        $br = new BinaryReader($reader);
 
-        $columns = $col_offsets->map(static function (int $offset) use ($reader, $lump_size) {
+        $width       = $br->readUInt16LE();
+        $height      = $br->readUInt16LE();
+        $left_offset = $br->readInt16LE();
+        $top_offset  = $br->readInt16LE();
+
+        $col_offsets = Collection::times($width, $br->readInt32LE(...));
+
+        $columns = $col_offsets->map(static function (int $offset) use ($reader, $br, $lump_size) {
             if ($offset < 0 || $offset >= $lump_size) {
                 throw new \InvalidArgumentException("Column offset {$offset} is out of lump bounds");
             }
             $reader->seek($offset);
 
             $posts = [];
-            while (($top_delta = $reader->readUInt8()) !== 0xFF) {
-                $length = $reader->readUInt8();
-                $reader->readUInt8(); // padding byte (ignored)
+            while (($top_delta = $br->readUInt8()) !== 0xFF) {
+                $length = $br->readUInt8();
+                $br->readUInt8(); // padding byte (ignored)
                 $posts[] = ['top_delta' => $top_delta, 'pixels' => $reader->read($length)];
-                $reader->readUInt8(); // padding byte (ignored)
+                $br->readUInt8(); // padding byte (ignored)
             }
 
             return $posts;

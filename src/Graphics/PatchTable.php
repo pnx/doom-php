@@ -6,6 +6,7 @@ namespace Doom\Graphics;
 
 use Illuminate\Support\Collection;
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\ReadSeekerInterface;
 
 /**
  * The PNAMES lump — an ordered list of patch names that textures reference by index.
@@ -17,10 +18,12 @@ class PatchTable extends Collection
     /**
      * Reads a PNAMES lump from a BinaryReader.
      */
-    public static function read(BinaryReader $reader): self
+    public static function read(ReadSeekerInterface $reader): self
     {
-        $count = $reader->readInt32LE();
-        $read_name = static fn () => rtrim($reader->read(8), "\x00");
+        $br = new BinaryReader($reader);
+
+        $count = $br->readInt32LE();
+        $read_name = static fn () => $br->readPaddedString(8);
 
         return static::times($count, $read_name);
     }

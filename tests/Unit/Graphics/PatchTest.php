@@ -3,6 +3,7 @@
 use Doom\Archive;
 use Doom\Graphics\Patch;
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
@@ -36,7 +37,7 @@ describe('Patch', function () use ($wad_path) {
 
     it('throws on a column offset that exceeds lump bounds', function () {
         // width=1, height=1, left=0, top=0, col_offset=9999 (past end of lump)
-        $data = "\x01\x00\x01\x00\x00\x00\x00\x00" . pack('V', 9999);
-        Patch::read(BinaryReader::string($data));
+        $buffer = new Buffer("\x01\x00\x01\x00\x00\x00\x00\x00" . pack('V', 9999));
+        Patch::read($buffer);
     })->throws(\InvalidArgumentException::class);
 });

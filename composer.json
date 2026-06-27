@@ -26,7 +26,7 @@
     },
     "require": {
         "illuminate/collections": ">=10.0",
-        "shufflingpixels/php-io": "=0.0.2"
+        "shufflingpixels/php-io": "=0.0.5"
     },
     "minimum-stability": "dev"
 }

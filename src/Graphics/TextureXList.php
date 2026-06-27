@@ -6,6 +6,7 @@ namespace Doom\Graphics;
 
 use Illuminate\Support\Collection;
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\ReadSeekerInterface;
 
 /**
  * A TEXTUREX lump — an indexed list of texture definitions.
@@ -15,18 +16,19 @@ use Shufflingpixels\IO\BinaryReader;
 class TextureXList extends Collection
 {
     /**
-     * Reads a TEXTUREX lump from a BinaryReader
+     * Reads a TEXTUREX lump from a Reader
      */
-    public static function read(BinaryReader $reader): self
+    public static function read(ReadSeekerInterface $reader): self
     {
-        $count = $reader->readInt32LE();
+        $lump_size = $reader->length();
+
+        $br = new BinaryReader($reader);
+        $count = $br->readInt32LE();
 
         $offsets = [];
         for ($i = 0; $i < $count; $i++) {
-            $offsets[] = $reader->readInt32LE();
+            $offsets[] = $br->readInt32LE();
         }
-
-        $lump_size = $reader->length();
 
         $textures = [];
         foreach ($offsets as $offset) {

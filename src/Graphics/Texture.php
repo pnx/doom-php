@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Doom\Graphics;
 
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\ReaderInterface;
+use Shufflingpixels\IO\ReadSeekerInterface;
 
 /**
  * A single texture definition — a named grid composed of one or more patch placements.
@@ -20,25 +22,27 @@ class Texture
     ) {}
 
     /**
-     * Reads a texture definition from a BinaryReader.
+     * Reads a texture definition from a Reader.
      */
-    public static function read(BinaryReader $reader): self
+    public static function read(ReaderInterface $reader): self
     {
-        $name = rtrim($reader->read(8), "\x00");
-        $reader->read(4); // masked flag (unused)
-        $width  = $reader->readUInt16LE();
-        $height = $reader->readUInt16LE();
-        $reader->read(4); // column directory (unused)
-        $patch_count = $reader->readInt16LE();
+        $br = new BinaryReader($reader);
+
+        $name = $br->readPaddedString(8);
+        $br->readInt32LE(); // masked flag (unused)
+        $width  = $br->readUInt16LE();
+        $height = $br->readUInt16LE();
+        $br->readInt32LE(); // column directory (unused)
+        $patch_count = $br->readInt16LE();
 
         $patches = [];
         for ($i = 0; $i < $patch_count; $i++) {
             $patches[] = new TexturePatch(
-                origin_x: $reader->readInt16LE(),
-                origin_y: $reader->readInt16LE(),
-                patch:    $reader->readInt16LE(),
+                origin_x: $br->readInt16LE(),
+                origin_y: $br->readInt16LE(),
+                patch:    $br->readInt16LE(),
             );
-            $reader->read(4); // step_dir + colormap (unused)
+            $br->readInt32LE(); // column directory (unused)
         }
 
         return new self($name, $width, $height, $patches);

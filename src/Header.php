@@ -7,6 +7,7 @@ namespace Doom;
 
 use InvalidArgumentException;
 use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\ReaderInterface;
 
 /**
  * The 12-byte WAD header containing the identification tag, lump count, and directory offset.
@@ -23,7 +24,7 @@ class Header
     /**
      * Reads the 12-byte header from the start of a WAD stream.
      */
-    public static function read(BinaryReader $reader): self
+    public static function read(ReaderInterface $reader): self
     {
         $identification = $reader->read(4);
 
@@ -31,10 +32,12 @@ class Header
             throw new InvalidArgumentException("Invalid WAD identification: '{$identification}'");
         }
 
+        $br = new BinaryReader($reader);
+
         return new self(
             identification: $identification,
-            num_lumps: $reader->readInt32LE(),
-            directory_offset: $reader->readInt32LE(),
+            num_lumps: $br->readInt32LE(),
+            directory_offset: $br->readInt32LE(),
         );
     }
 }
