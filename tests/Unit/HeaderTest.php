@@ -11,7 +11,7 @@ $wad_path = __DIR__ . '/../data/test.wad';
 
 describe('Header', function () use ($wad_path) {
     it('reads identification, num_lumps and directory_offset from a WAD file', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         expect($archive->header)->toBeInstanceOf(Header::class)
             ->and($archive->header->identification)->toBeIn(['IWAD', 'PWAD'])

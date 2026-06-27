@@ -13,7 +13,7 @@ $wad_path = __DIR__ . '/../data/test.wad';
 
 describe('Archive', function () use ($wad_path) {
     it('opens a WAD file and populates a directory', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         expect($archive->directory)->toBeInstanceOf(Directory::class);
         expect($archive->directory)->toHaveCount($archive->header->num_lumps);
@@ -21,7 +21,7 @@ describe('Archive', function () use ($wad_path) {
     });
 
     it('reads lump data for a non-empty entry', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         $entry = $archive->directory->first(fn (ArchiveEntry $e) => $e->size > 0);
 
@@ -30,7 +30,7 @@ describe('Archive', function () use ($wad_path) {
     });
 
     it('returns a PatchTable when PNAMES lump exists', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         expect($archive->patchTable())->toBeInstanceOf(PatchTable::class)->not->toBeEmpty();
     });
@@ -43,7 +43,7 @@ describe('Archive', function () use ($wad_path) {
     });
 
     it('returns a TextureXList when TEXTURE1 lump exists', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         expect($archive->textureList())->toBeInstanceOf(TextureXList::class)->not->toBeEmpty();
     });

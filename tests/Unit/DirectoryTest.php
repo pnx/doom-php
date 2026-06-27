@@ -10,7 +10,7 @@ $wad_path = __DIR__ . '/../data/test.wad';
 
 describe('Directory', function () use ($wad_path) {
     it('between() returns entries between named markers, excluding the markers', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         $patches = $archive->directory->between('P2_START', 'P2_END');
 
@@ -21,7 +21,7 @@ describe('Directory', function () use ($wad_path) {
     });
 
     it('between() does not include the marker lumps themselves', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         $archive->directory->between('P2_START', 'P2_END')->each(function (ArchiveEntry $e) {
             expect($e->name)->not->toBe('P2_START')->not->toBe('P2_END');
@@ -29,7 +29,7 @@ describe('Directory', function () use ($wad_path) {
     });
 
     it('between() returns an empty Directory when markers are absent', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         expect($archive->directory->between('X_START', 'X_END'))->toBeEmpty();
     });

@@ -13,7 +13,7 @@ $wad_path = __DIR__ . '/../../data/test.wad';
 
 describe('TextureXList', function () use ($wad_path) {
     beforeEach(function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
         $entry = $archive->directory->byName('TEXTURE1');
 
         $this->list = TextureXList::read($archive->readEntry($entry));

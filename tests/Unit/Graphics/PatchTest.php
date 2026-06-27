@@ -11,7 +11,7 @@ $wad_path = __DIR__ . '/../../data/test.wad';
 
 describe('Patch', function () use ($wad_path) {
     beforeEach(function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
         $entry = $archive->directory->byName('S3DUMMY');
 
         $this->patch = Patch::read($archive->readEntry($entry));

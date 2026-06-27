@@ -11,7 +11,7 @@ $sprite_wad_path = __DIR__ . '/../../data/hhound.wad';
 
 describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     beforeEach(function () use ($sprite_wad_path) {
-        $archive      = Archive::open(File::open($sprite_wad_path, FileMode::READ));
+        $archive      = Archive::read(File::open($sprite_wad_path, FileMode::READ));
         $this->sprites = $archive->sprites();
     });
 
@@ -56,7 +56,7 @@ describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     });
 
     it('Archive::sprites() returns an empty collection when S_START/S_END are absent', function () use ($wad_path) {
-        $archive = Archive::open(File::open($wad_path, FileMode::READ));
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         expect($archive->sprites())->toBeEmpty();
     });

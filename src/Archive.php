@@ -27,14 +27,6 @@ class Archive
     ) {}
 
     /**
-     * Open a archive from a file descriptor
-     */
-    public static function open(File $file): self
-    {
-        return self::read($file);
-    }
-
-    /**
      * Read a archive from a BinaryReader
      */
     public static function read(ReadSeekerInterface $reader): self
