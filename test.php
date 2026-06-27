@@ -6,8 +6,8 @@ use Shufflingpixels\IO\FileMode;
 
 require_once 'vendor/autoload.php';
 
-$file = File::open('tests/data/test.wad', FileMode::READ);
-$wad = Archive::open($file);
+$file = File::open($argv[1], FileMode::READ);
+$wad = Archive::read($file);
 
 foreach ($wad->flats() as $flat) {
     printf("Flat: %s\n", $flat->name);
@@ -25,4 +25,8 @@ foreach ($wad->textureList() as $texture) {
         printf("    Patch: %s @ %dx%d\n", 
             $name, $patch->origin_x, $patch->origin_y);
     }
+}
+
+foreach ($wad->sprites() as $sprite) {
+    printf("Sprite: %s\n", $sprite->name);
 }
