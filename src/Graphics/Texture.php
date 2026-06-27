@@ -6,7 +6,6 @@ namespace Doom\Graphics;
 
 use Shufflingpixels\IO\BinaryReader;
 use Shufflingpixels\IO\ReaderInterface;
-use Shufflingpixels\IO\ReadSeekerInterface;
 
 /**
  * A single texture definition — a named grid composed of one or more patch placements.

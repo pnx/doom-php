@@ -2,7 +2,6 @@
 
 use Doom\Archive;
 use Doom\Graphics\PatchTable;
-use Shufflingpixels\IO\BinaryReader;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 

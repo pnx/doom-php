@@ -10,12 +10,9 @@ use Doom\Graphics\PatchTable;
 use Doom\Graphics\Sprite;
 use Doom\Graphics\TextureXList;
 use Illuminate\Support\Collection;
-use Shufflingpixels\IO\BinaryReader;
 use Shufflingpixels\IO\Buffer;
-use Shufflingpixels\IO\File;
-
-use Shufflingpixels\IO\ReaderInterface;
 use Shufflingpixels\IO\ReadSeekerInterface;
+
 use function sprintf;
 
 class Archive

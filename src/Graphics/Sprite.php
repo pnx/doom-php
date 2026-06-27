@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Doom\Graphics;
 
-use Shufflingpixels\IO\BinaryReader;
+use Shufflingpixels\IO\ReadSeekerInterface;
 
 use function strlen, substr;
-use Shufflingpixels\IO\ReadSeekerInterface;
 
 /**
  * A sprite lump — a patch-format image with a name that encodes frame and rotation metadata.

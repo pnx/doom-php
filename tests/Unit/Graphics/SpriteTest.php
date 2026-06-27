@@ -2,7 +2,6 @@
 
 use Doom\Archive;
 use Doom\Graphics\Patch;
-use Doom\Graphics\Sprite;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 

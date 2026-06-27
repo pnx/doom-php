@@ -4,7 +4,6 @@ use Doom\Archive;
 use Doom\Graphics\Texture;
 use Doom\Graphics\TexturePatch;
 use Doom\Graphics\TextureXList;
-use Shufflingpixels\IO\BinaryReader;
 use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;

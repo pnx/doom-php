@@ -2,7 +2,6 @@
 
 use Doom\Archive;
 use Doom\Header;
-use Shufflingpixels\IO\BinaryReader;
 use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
