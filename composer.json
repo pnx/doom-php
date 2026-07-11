@@ -28,5 +28,8 @@
         "illuminate/collections": ">=10.0",
         "shufflingpixels/php-io": "=0.0.5"
     },
+    "suggest": {
+        "ext-gd": "For rednering graphics to images"
+    },
     "minimum-stability": "dev"
 }
