@@ -35,11 +35,13 @@ describe('Archive', function () use ($wad_path) {
         expect($archive->patchTable())->toBeInstanceOf(PatchTable::class)->not->toBeEmpty();
     });
 
-    it('returns null from patchTable() when PNAMES is absent', function () {
+    it('returns an empty PatchTable from patchTable() when PNAMES is absent', function () {
         $buffer = new Buffer("IWAD\x00\x00\x00\x00\x0c\x00\x00\x00");
         $archive = Archive::read($buffer);
 
-        expect($archive->patchTable())->toBeNull();
+        expect($archive->patchTable())
+            ->toBeInstanceOf(PatchTable::class)
+            ->toBeEmpty();
     });
 
     it('returns a TextureXList when TEXTURE1 lump exists', function () use ($wad_path) {
@@ -48,10 +50,12 @@ describe('Archive', function () use ($wad_path) {
         expect($archive->textureList())->toBeInstanceOf(TextureXList::class)->not->toBeEmpty();
     });
 
-    it('returns null from textureList() when the lump is absent', function () {
+    it('returns an empty TextureXList from textureList() when the lump is absent', function () {
         $buffer = new Buffer("IWAD\x00\x00\x00\x00\x0c\x00\x00\x00");
         $archive = Archive::read($buffer);
 
-        expect($archive->textureList())->toBeNull();
+        expect($archive->textureList())
+            ->toBeInstanceOf(TextureXList::class)
+            ->toBeEmpty();
     });
 });
