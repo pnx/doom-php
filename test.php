@@ -1,28 +1,43 @@
 <?php
 
 use Doom\Archive;
+use Doom\Graphics\Patch;
 use Doom\Render\FlatRenderer;
+use Doom\Render\PatchRenderer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
 require_once 'vendor/autoload.php';
 
+function ensure_output_dir(string $path): void
+{
+    if (! is_dir($path) && ! mkdir($path, 0755, true) && ! is_dir($path)) {
+        throw new RuntimeException("Unable to create output directory: {$path}");
+    }
+
+    if (! is_writable($path)) {
+        throw new RuntimeException("Output directory is not writable: {$path}");
+    }
+}
+
+function safe_output_name(string $name, string $fallback): string
+{
+    return preg_replace('/[^A-Za-z0-9_.-]/', '_', $name) ?? $fallback;
+}
+
 $file = File::open($argv[1], FileMode::READ);
 $wad = Archive::read($file);
 
 $flat_renderer = new FlatRenderer();
+$patch_renderer = new PatchRenderer();
 $flat_output_dir = __DIR__ . '/output/flats';
+$patch_output_dir = __DIR__ . '/output/patches';
 
-if (! is_dir($flat_output_dir) && ! mkdir($flat_output_dir, 0755, true) && ! is_dir($flat_output_dir)) {
-    throw new RuntimeException("Unable to create output directory: {$flat_output_dir}");
-}
-
-if (! is_writable($flat_output_dir)) {
-    throw new RuntimeException("Output directory is not writable: {$flat_output_dir}");
-}
+ensure_output_dir($flat_output_dir);
+ensure_output_dir($patch_output_dir);
 
 foreach ($wad->flats() as $flat) {
-    $safe_name = preg_replace('/[^A-Za-z0-9_.-]/', '_', $flat->name) ?? 'flat';
+    $safe_name = safe_output_name($flat->name, 'flat');
     $output_path = $flat_output_dir . '/' . $safe_name . '.png';
 
     $png = $flat_renderer->toPng($flat);
@@ -37,8 +52,27 @@ foreach ($wad->flats() as $flat) {
 }
 
 $pnames = $wad->patchTable();
-foreach ($pnames as $patch) {
-    printf("Patch: %s\n", $patch);
+foreach ($pnames as $patch_name) {
+    printf("Patch: %s\n", $patch_name);
+
+    $entry = $wad->directory->byName($patch_name);
+
+    if ($entry === null || $entry->size <= 0) {
+        printf("  Skipped: no renderable lump found\n");
+        continue;
+    }
+
+    $patch = Patch::read($wad->readEntry($entry));
+    $output_path = $patch_output_dir . '/' . safe_output_name($patch_name, 'patch') . '.png';
+
+    $png = $patch_renderer->toPng($patch);
+    $bytes = file_put_contents($output_path, $png);
+
+    if ($bytes === false) {
+        throw new RuntimeException("Failed to write patch image: {$output_path}");
+    }
+
+    printf("  Rendered: %s\n", $output_path);
 }
 
 foreach ($wad->textureList() as $texture) {
