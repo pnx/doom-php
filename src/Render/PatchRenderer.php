@@ -120,60 +120,25 @@ class PatchRenderer
                 throw new RuntimeException('Unable to fill transparent patch background.');
             }
         } else {
-            $fillColor = self::toColorInt($background[0], $background[1], $background[2]);
+            $fillColor = ($background[0] << 16) | ($background[1] << 8) | $background[2];
 
             if (imagefilledrectangle($image, 0, 0, $patch->width - 1, $patch->height - 1, $fillColor) !== true) {
                 throw new RuntimeException('Unable to fill JPEG patch background.');
             }
         }
 
-        $this->drawPosts($patch, $image);
+        PatchRasterizer::drawPatch(
+            image: $image,
+            patch: $patch,
+            originX: 0,
+            originY: 0,
+            clipWidth: $patch->width,
+            clipHeight: $patch->height,
+            palette: $this->palette,
+            targetName: 'patch',
+        );
 
         return $image;
-    }
-
-    private function drawPosts(Patch $patch, GdImage $image): void
-    {
-        for ($x = 0; $x < $patch->width; $x++) {
-            $posts = $patch->columns->get($x, []);
-
-            if (! is_array($posts)) {
-                throw new InvalidArgumentException("Patch column {$x} must be an array of posts.");
-            }
-
-            foreach ($posts as $postIndex => $post) {
-                if (! is_array($post)) {
-                    throw new InvalidArgumentException("Patch post {$postIndex} in column {$x} must be an array.");
-                }
-
-                $topDelta = $post['top_delta'] ?? null;
-                $pixels = $post['pixels'] ?? null;
-
-                if (! is_int($topDelta) || ! is_string($pixels)) {
-                    throw new InvalidArgumentException(
-                        "Patch post {$postIndex} in column {$x} must contain int top_delta and string pixels.",
-                    );
-                }
-
-                $length = strlen($pixels);
-
-                for ($offset = 0; $offset < $length; $offset++) {
-                    $y = $topDelta + $offset;
-
-                    if ($y < 0 || $y >= $patch->height) {
-                        continue;
-                    }
-
-                    $paletteIndex = ord($pixels[$offset]);
-                    [$r, $g, $b] = $this->palette[$paletteIndex];
-                    $color = self::toColorInt($r, $g, $b);
-
-                    if (imagesetpixel($image, $x, $y, $color) !== true) {
-                        throw new RuntimeException("Unable to set patch pixel at ({$x}, {$y}).");
-                    }
-                }
-            }
-        }
     }
 
     private static function assertPatchDimensions(Patch $patch): void
@@ -252,8 +217,4 @@ class PatchRenderer
         return $channel;
     }
 
-    private static function toColorInt(int $red, int $green, int $blue): int
-    {
-        return ($red << 16) | ($green << 8) | $blue;
-    }
 }

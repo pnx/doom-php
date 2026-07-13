@@ -4,6 +4,7 @@ use Doom\Archive;
 use Doom\Graphics\Patch;
 use Doom\Render\FlatRenderer;
 use Doom\Render\PatchRenderer;
+use Doom\Render\TextureRenderer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
@@ -30,11 +31,14 @@ $wad = Archive::read($file);
 
 $flat_renderer = new FlatRenderer();
 $patch_renderer = new PatchRenderer();
+$texture_renderer = new TextureRenderer();
 $flat_output_dir = __DIR__ . '/output/flats';
 $patch_output_dir = __DIR__ . '/output/patches';
+$texture_output_dir = __DIR__ . '/output/textures';
 
 ensure_output_dir($flat_output_dir);
 ensure_output_dir($patch_output_dir);
+ensure_output_dir($texture_output_dir);
 
 foreach ($wad->flats() as $flat) {
     $safe_name = safe_output_name($flat->name, 'flat');
@@ -52,7 +56,9 @@ foreach ($wad->flats() as $flat) {
 }
 
 $pnames = $wad->patchTable();
-foreach ($pnames as $patch_name) {
+$patches_by_index = [];
+
+foreach ($pnames as $index => $patch_name) {
     printf("Patch: %s\n", $patch_name);
 
     $entry = $wad->directory->byName($patch_name);
@@ -63,6 +69,7 @@ foreach ($pnames as $patch_name) {
     }
 
     $patch = Patch::read($wad->readEntry($entry));
+    $patches_by_index[$index] = $patch;
     $output_path = $patch_output_dir . '/' . safe_output_name($patch_name, 'patch') . '.png';
 
     $png = $patch_renderer->toPng($patch);
@@ -77,8 +84,19 @@ foreach ($pnames as $patch_name) {
 
 foreach ($wad->textureList() as $texture) {
     printf("Texture: %s\n", $texture->name);
+
+    $output_path = $texture_output_dir . '/' . safe_output_name($texture->name, 'texture') . '.png';
+    $png = $texture_renderer->toPng($texture, $patches_by_index);
+    $bytes = file_put_contents($output_path, $png);
+
+    if ($bytes === false) {
+        throw new RuntimeException("Failed to write texture image: {$output_path}");
+    }
+
+    printf("  Rendered: %s\n", $output_path);
+
     foreach ($texture->patches as $patch) {
-        $name = $pnames[$patch->patch];
+        $name = $pnames[$patch->patch] ?? 'UNKNOWN';
         printf("    Patch: %s @ %dx%d\n", 
             $name, $patch->origin_x, $patch->origin_y);
     }
