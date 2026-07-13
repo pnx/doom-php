@@ -4,6 +4,7 @@ use Doom\Archive;
 use Doom\Graphics\Patch;
 use Doom\Render\FlatRenderer;
 use Doom\Render\PatchRenderer;
+use Doom\Render\SpriteGifRenderer;
 use Doom\Render\TextureRenderer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
@@ -31,16 +32,19 @@ $wad = Archive::read($file);
 
 $flat_renderer = new FlatRenderer();
 $patch_renderer = new PatchRenderer();
+$sprite_renderer = new SpriteGifRenderer();
 $texture_renderer = new TextureRenderer();
 
 $basePath = getcwd() . '/output';
 
 $flat_output_dir = "$basePath/flats";
 $patch_output_dir = "$basePath/patches";
+$sprite_output_dir = "$basePath/sprites";
 $texture_output_dir = "$basePath/textures";
 
 ensure_output_dir($flat_output_dir);
 ensure_output_dir($patch_output_dir);
+ensure_output_dir($sprite_output_dir);
 ensure_output_dir($texture_output_dir);
 
 foreach ($wad->flats() as $flat) {
@@ -105,6 +109,17 @@ foreach ($wad->textureList() as $texture) {
     }
 }
 
-foreach ($wad->sprites() as $sprite) {
-    printf("Sprite: %s\n", $sprite->name);
+foreach ($wad->sprites()->groupBy('sprite') as $sprite_name => $sprites) {
+    $safe_name = safe_output_name((string) $sprite_name, 'sprite');
+    $output_path = $sprite_output_dir . '/' . $safe_name . '.gif';
+
+    $gif = $sprite_renderer->toGif($sprites->all(), 25);
+    $bytes = file_put_contents($output_path, $gif);
+
+    if ($bytes === false) {
+        throw new RuntimeException("Failed to write sprite GIF: {$output_path}");
+    }
+
+    printf("Sprite: %s\n", $sprite_name);
+    printf("  Rendered: %s\n", $output_path);
 }
