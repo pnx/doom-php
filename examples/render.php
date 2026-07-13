@@ -32,9 +32,12 @@ $wad = Archive::read($file);
 $flat_renderer = new FlatRenderer();
 $patch_renderer = new PatchRenderer();
 $texture_renderer = new TextureRenderer();
-$flat_output_dir = __DIR__ . '/output/flats';
-$patch_output_dir = __DIR__ . '/output/patches';
-$texture_output_dir = __DIR__ . '/output/textures';
+
+$basePath = getcwd() . '/output';
+
+$flat_output_dir = "$basePath/flats";
+$patch_output_dir = "$basePath/patches";
+$texture_output_dir = "$basePath/textures";
 
 ensure_output_dir($flat_output_dir);
 ensure_output_dir($patch_output_dir);
