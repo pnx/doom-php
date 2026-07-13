@@ -6,7 +6,7 @@ use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
 $wad_path        = __DIR__ . '/../../data/test.wad';
-$sprite_wad_path = __DIR__ . '/../../data/hhound.wad';
+$sprite_wad_path = __DIR__ . '/../../data/sprites.wad';
 
 describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     beforeEach(function () use ($sprite_wad_path) {
@@ -15,13 +15,13 @@ describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     });
 
     it('returns all sprites between S_START and S_END', function () {
-        expect($this->sprites)->toHaveCount(78);
+        expect($this->sprites)->toHaveCount(64);
     });
 
     it('parses a 6-char name into sprite, frame, rotation with no mirror', function () {
-        $sprite = $this->sprites->firstWhere('name', 'VILEA1');
+        $sprite = $this->sprites->firstWhere('name', 'PLAYA1');
 
-        expect($sprite->sprite)->toBe('VILE')
+        expect($sprite->sprite)->toBe('PLAY')
             ->and($sprite->frame)->toBe('A')
             ->and($sprite->rotation)->toBe(1)
             ->and($sprite->mirror_frame)->toBeNull()
@@ -29,9 +29,9 @@ describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     });
 
     it('parses an 8-char name including mirror frame and rotation', function () {
-        $sprite = $this->sprites->firstWhere('name', 'VILEA2A8');
+        $sprite = $this->sprites->firstWhere('name', 'PLAYA2A8');
 
-        expect($sprite->sprite)->toBe('VILE')
+        expect($sprite->sprite)->toBe('PLAY')
             ->and($sprite->frame)->toBe('A')
             ->and($sprite->rotation)->toBe(2)
             ->and($sprite->mirror_frame)->toBe('A')
@@ -39,7 +39,7 @@ describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     });
 
     it('handles rotation 0 (no rotation info)', function () {
-        $sprite = $this->sprites->firstWhere('name', 'VILEM0');
+        $sprite = $this->sprites->firstWhere('name', 'PLAYM0');
 
         expect($sprite->frame)->toBe('M')
             ->and($sprite->rotation)->toBe(0)
@@ -47,11 +47,11 @@ describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     });
 
     it('exposes the image as a Patch instance with valid dimensions', function () {
-        $sprite = $this->sprites->firstWhere('name', 'VILEA1');
+        $sprite = $this->sprites->firstWhere('name', 'PLAYA1');
 
         expect($sprite->patch)->toBeInstanceOf(Patch::class)
-            ->and($sprite->patch->width)->toBe(192)
-            ->and($sprite->patch->height)->toBe(128);
+            ->and($sprite->patch->width)->toBe(36)
+            ->and($sprite->patch->height)->toBe(56);
     });
 
     it('Archive::sprites() returns an empty collection when S_START/S_END are absent', function () use ($wad_path) {
