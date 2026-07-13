@@ -19,6 +19,10 @@ composer install
 composer test
 ```
 
+## Examples
+
+Check `examples` directory
+
 ## References
 
 - [Doom source code](https://github.com/id-Software/DOOM)
