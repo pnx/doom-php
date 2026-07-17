@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Doom\Graphics\DoomPalette;
+use Doom\Graphics\Palette;
 use Doom\Graphics\Patch;
 use Doom\Render\PatchRenderer;
 use Illuminate\Support\Collection;
@@ -31,20 +32,20 @@ function patch_render_test_fixture_patch(): Patch
     );
 }
 
-function patch_render_test_custom_palette(): array
+function patch_render_test_custom_palette(): Palette
 {
     $palette = DoomPalette::default()->toArray();
     $palette[1] = [255, 0, 0];
     $palette[2] = [0, 255, 0];
 
-    return $palette;
+    return new Palette($palette);
 }
 
 describe('PatchRenderer', function () {
     it('renders a patch to PNG bytes', function () {
         patch_render_test_skip_if_gd_missing($this);
 
-        $renderer = new PatchRenderer();
+        $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
 
         $png = $renderer->toPng($patch);
@@ -62,7 +63,7 @@ describe('PatchRenderer', function () {
     it('renders a patch to JPEG bytes', function () {
         patch_render_test_skip_if_gd_missing($this);
 
-        $renderer = new PatchRenderer();
+        $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
 
         $jpeg = $renderer->toJpeg($patch, 85);
@@ -80,7 +81,7 @@ describe('PatchRenderer', function () {
     it('renders a patch to fixed PNG dimensions when target size is provided', function () {
         patch_render_test_skip_if_gd_missing($this);
 
-        $renderer = new PatchRenderer();
+        $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
 
         $png = $renderer->toPng($patch, -1, 6, 4);
@@ -118,7 +119,7 @@ describe('PatchRenderer', function () {
     it('keeps empty patch columns transparent in PNG output', function () {
         patch_render_test_skip_if_gd_missing($this);
 
-        $renderer = new PatchRenderer();
+        $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
 
         $png = $renderer->toPng($patch);
@@ -135,7 +136,7 @@ describe('PatchRenderer', function () {
     it('fills empty patch columns with JPEG background color', function () {
         patch_render_test_skip_if_gd_missing($this);
 
-        $renderer = new PatchRenderer();
+        $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
 
         $jpeg = $renderer->toJpeg($patch, 100, [12, 34, 56]);
@@ -154,7 +155,7 @@ describe('PatchRenderer', function () {
     });
 
     it('throws when JPEG background is not an RGB triplet', function () {
-        $renderer = new PatchRenderer();
+        $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
 
         expect(fn () => $renderer->toJpeg($patch, 90, [0, 0]))
@@ -164,7 +165,7 @@ describe('PatchRenderer', function () {
     it('throws when patch dimensions are invalid', function () {
         patch_render_test_skip_if_gd_missing($this);
 
-        $renderer = new PatchRenderer();
+        $renderer = new PatchRenderer(DoomPalette::default());
         $patch = new Patch(width: 0, height: 2, left_offset: 0, top_offset: 0, columns: new Collection());
 
         expect(fn () => $renderer->toPng($patch))
@@ -174,15 +175,15 @@ describe('PatchRenderer', function () {
     it('throws when fixed target dimensions are non-positive', function () {
         patch_render_test_skip_if_gd_missing($this);
 
-        $renderer = new PatchRenderer();
+        $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
 
         expect(fn () => $renderer->toPng($patch, -1, 0, 2))
             ->toThrow(InvalidArgumentException::class, 'patch target width and height must be greater than zero.');
     });
 
-    it('throws when palette size is not 256 colors', function () {
+    it('throws when constructor palette argument is not a Palette object', function () {
         expect(fn () => new PatchRenderer([[0, 0, 0]]))
-            ->toThrow(InvalidArgumentException::class, 'Palette must contain exactly 256 colors.');
+            ->toThrow(TypeError::class);
     });
 });

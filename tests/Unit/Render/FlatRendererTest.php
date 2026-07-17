@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Doom\Graphics\Flat;
 use Doom\Graphics\DoomPalette;
+use Doom\Graphics\Palette;
 use Doom\Render\FlatRenderer;
 use PHPUnit\Framework\TestCase;
 
@@ -25,19 +26,19 @@ function render_test_gradient_pixels(): string
     return $pixels;
 }
 
-function render_test_palette_with_red_index_one(): array
+function render_test_palette_with_red_index_one(): Palette
 {
     $palette = DoomPalette::default()->toArray();
     $palette[1] = [255, 0, 0];
 
-    return $palette;
+    return new Palette($palette);
 }
 
 describe('FlatRenderer', function () {
     it('renders a flat to PNG bytes', function () {
         render_test_skip_if_gd_missing($this);
 
-        $renderer = new FlatRenderer();
+        $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
 
         $png = $renderer->toPng($flat);
@@ -55,7 +56,7 @@ describe('FlatRenderer', function () {
     it('renders a flat to JPEG bytes', function () {
         render_test_skip_if_gd_missing($this);
 
-        $renderer = new FlatRenderer();
+        $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
 
         $jpeg = $renderer->toJpeg($flat, 85);
@@ -73,7 +74,7 @@ describe('FlatRenderer', function () {
     it('renders a flat to fixed PNG dimensions when target size is provided', function () {
         render_test_skip_if_gd_missing($this);
 
-        $renderer = new FlatRenderer();
+        $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
 
         $png = $renderer->toPng($flat, -1, 128, 32);
@@ -103,10 +104,10 @@ describe('FlatRenderer', function () {
             ->and($value & 0xFF)->toBe(0);
     });
 
-    it('uses the default Doom palette when no palette is provided', function () {
+    it('uses the provided Doom palette when rendering', function () {
         render_test_skip_if_gd_missing($this);
 
-        $renderer = new FlatRenderer();
+        $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: "\x01" . str_repeat("\x00", 4095));
 
         $png = $renderer->toPng($flat);
@@ -125,35 +126,26 @@ describe('FlatRenderer', function () {
     it('throws when flat pixel data is not 4096 bytes', function () {
         render_test_skip_if_gd_missing($this);
 
-        $renderer = new FlatRenderer();
+        $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'BADFLAT', pixels: str_repeat("\x00", 4095));
 
         expect(fn () => $renderer->toPng($flat))
             ->toThrow(InvalidArgumentException::class, 'Flat pixels must contain exactly 4096 bytes.');
     });
 
-    it('throws when palette size is not 256 colors', function () {
-        $palette = [[0, 0, 0]];
-
-        expect(fn () => new FlatRenderer($palette))
-            ->toThrow(InvalidArgumentException::class, 'Palette must contain exactly 256 colors.');
+    it('throws when constructor palette argument is not a Palette object', function () {
+        expect(fn () => new FlatRenderer([[0, 0, 0]]))
+            ->toThrow(TypeError::class);
     });
 
     it('throws when only one fixed target dimension is provided', function () {
         render_test_skip_if_gd_missing($this);
 
-        $renderer = new FlatRenderer();
+        $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
 
         expect(fn () => $renderer->toPng($flat, -1, 128, null))
             ->toThrow(InvalidArgumentException::class, 'flat target width and height must both be provided.');
     });
 
-    it('throws when a palette channel is outside 0-255', function () {
-        $palette = DoomPalette::default()->toArray();
-        $palette[42] = [300, 0, 0];
-
-        expect(fn () => new FlatRenderer($palette))
-            ->toThrow(InvalidArgumentException::class, 'must be an int between 0 and 255');
-    });
 });

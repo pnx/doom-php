@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Doom\Graphics\DoomPalette;
+use Doom\Graphics\Palette;
 use Doom\Graphics\Patch;
 use Doom\Graphics\Texture;
 use Doom\Graphics\TexturePatch;
@@ -43,20 +44,20 @@ function texture_render_test_texture(): Texture
     );
 }
 
-function texture_render_test_custom_palette(): array
+function texture_render_test_custom_palette(): Palette
 {
     $palette = DoomPalette::default()->toArray();
     $palette[1] = [255, 0, 0];
     $palette[2] = [0, 255, 0];
 
-    return $palette;
+    return new Palette($palette);
 }
 
 describe('TextureRenderer', function () {
     it('renders a texture to PNG bytes', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         $png = $renderer->toPng($texture, [0 => texture_render_test_patch()]);
@@ -74,7 +75,7 @@ describe('TextureRenderer', function () {
     it('renders a texture to JPEG bytes', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         $jpeg = $renderer->toJpeg($texture, [0 => texture_render_test_patch()], 85);
@@ -92,7 +93,7 @@ describe('TextureRenderer', function () {
     it('renders a texture to fixed PNG dimensions when target size is provided', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         $png = $renderer->toPng($texture, [0 => texture_render_test_patch()], -1, 7, 3);
@@ -127,10 +128,10 @@ describe('TextureRenderer', function () {
             ->and($second & 0xFF)->toBe(0);
     });
 
-    it('uses Doom default palette when no palette is provided', function () {
+    it('uses the provided Doom palette when rendering', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         $png = $renderer->toPng($texture, [0 => texture_render_test_patch()]);
@@ -149,7 +150,7 @@ describe('TextureRenderer', function () {
     it('keeps unresolved texture patches transparent in PNG output', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         $png = $renderer->toPng($texture, []);
@@ -166,7 +167,7 @@ describe('TextureRenderer', function () {
     it('fills unresolved texture patches with JPEG background color', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         $jpeg = $renderer->toJpeg($texture, [], 100, [12, 34, 56]);
@@ -187,20 +188,20 @@ describe('TextureRenderer', function () {
     it('throws when texture dimensions are invalid', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = new Texture(name: 'BAD', width: 0, height: 2, patches: []);
 
         expect(fn () => $renderer->toPng($texture, []))
             ->toThrow(InvalidArgumentException::class, 'Texture width and height must be greater than zero.');
     });
 
-    it('throws when palette size is not 256 colors', function () {
+    it('throws when constructor palette argument is not a Palette object', function () {
         expect(fn () => new TextureRenderer([[0, 0, 0]]))
-            ->toThrow(InvalidArgumentException::class, 'Palette must contain exactly 256 colors.');
+            ->toThrow(TypeError::class);
     });
 
     it('throws when JPEG background is not an RGB triplet', function () {
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         expect(fn () => $renderer->toJpeg($texture, [], 90, [0, 0]))
@@ -210,7 +211,7 @@ describe('TextureRenderer', function () {
     it('throws when only one fixed target dimension is provided', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         expect(fn () => $renderer->toPng($texture, [0 => texture_render_test_patch()], -1, 7, null))
@@ -220,7 +221,7 @@ describe('TextureRenderer', function () {
     it('throws when resolved texture patch is not a Patch instance', function () {
         texture_render_test_skip_if_gd_missing($this);
 
-        $renderer = new TextureRenderer();
+        $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
 
         expect(fn () => $renderer->toPng($texture, [0 => 'not-a-patch']))

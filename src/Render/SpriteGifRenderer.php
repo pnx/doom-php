@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Doom\Render;
 
-use Doom\Graphics\DoomPalette;
+
 use Doom\Graphics\Palette;
 use Doom\Graphics\Patch;
 use Doom\Graphics\Sprite;
@@ -15,16 +15,8 @@ use function strlen;
 
 class SpriteGifRenderer
 {
-    private readonly Palette $palette;
-
-    /**
-     * @param array<int, array{0: int, 1: int, 2: int}>|null $palette
-     */
-    public function __construct(?array $palette = null)
+    public function __construct(private readonly Palette $palette)
     {
-        $this->palette = $palette === null
-            ? DoomPalette::default()
-            : new Palette($palette);
     }
 
     /**

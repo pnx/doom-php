@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Doom\Graphics\DoomPalette;
 use Doom\Graphics\Patch;
 use Doom\Graphics\Sprite;
 use Doom\Render\SpriteGifRenderer;
@@ -109,7 +110,7 @@ function sprite_gif_test_image_descriptor_stats(string $gif): array
 
 describe('SpriteGifRenderer', function () {
     it('expands mirrored sprite lumps and orders by rotation then frame', function () {
-        $renderer = new SpriteGifRenderer();
+        $renderer = new SpriteGifRenderer(DoomPalette::default());
 
         $sprites = [
             new Sprite('TROOB2', 'TROO', 'B', 2, null, null, sprite_gif_test_patch(2)),
@@ -134,7 +135,7 @@ describe('SpriteGifRenderer', function () {
     it('renders an animated GIF with 0.5 second delay per frame', function () {
         sprite_gif_test_skip_if_gd_missing($this);
 
-        $renderer = new SpriteGifRenderer();
+        $renderer = new SpriteGifRenderer(DoomPalette::default());
         $sprites = [
             new Sprite('TROOA1', 'TROO', 'A', 1, null, null, sprite_gif_test_patch(1)),
             new Sprite('TROOB1', 'TROO', 'B', 1, null, null, sprite_gif_test_patch(2)),
@@ -156,7 +157,7 @@ describe('SpriteGifRenderer', function () {
     it('renders mirrored entries as additional frames', function () {
         sprite_gif_test_skip_if_gd_missing($this);
 
-        $renderer = new SpriteGifRenderer();
+        $renderer = new SpriteGifRenderer(DoomPalette::default());
         $sprites = [
             new Sprite('TROOA2A8', 'TROO', 'A', 2, 'A', 8, sprite_gif_test_patch(1)),
         ];
@@ -170,7 +171,7 @@ describe('SpriteGifRenderer', function () {
     it('renders sprite GIF to fixed dimensions when target size is provided', function () {
         sprite_gif_test_skip_if_gd_missing($this);
 
-        $renderer = new SpriteGifRenderer();
+        $renderer = new SpriteGifRenderer(DoomPalette::default());
         $sprites = [
             new Sprite('TROOA1', 'TROO', 'A', 1, null, null, sprite_gif_test_patch(1)),
             new Sprite('TROOB1', 'TROO', 'B', 1, null, null, sprite_gif_test_patch(2)),
@@ -186,7 +187,7 @@ describe('SpriteGifRenderer', function () {
     });
 
     it('throws when sprites have mixed base names', function () {
-        $renderer = new SpriteGifRenderer();
+        $renderer = new SpriteGifRenderer(DoomPalette::default());
 
         $sprites = [
             new Sprite('TROOA1', 'TROO', 'A', 1, null, null, sprite_gif_test_patch(1)),
@@ -200,7 +201,7 @@ describe('SpriteGifRenderer', function () {
     it('throws when only one fixed GIF dimension is provided', function () {
         sprite_gif_test_skip_if_gd_missing($this);
 
-        $renderer = new SpriteGifRenderer();
+        $renderer = new SpriteGifRenderer(DoomPalette::default());
         $sprites = [
             new Sprite('TROOA1', 'TROO', 'A', 1, null, null, sprite_gif_test_patch(1)),
         ];

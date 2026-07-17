@@ -1,6 +1,8 @@
 <?php
 
 use Doom\Archive;
+use Doom\Graphics\DoomPalette;
+use Doom\Graphics\Palette;
 use Doom\Graphics\Patch;
 use Doom\Render\FlatRenderer;
 use Doom\Render\PatchRenderer;
@@ -30,10 +32,12 @@ function safe_output_name(string $name, string $fallback): string
 $file = File::open($argv[1], FileMode::READ);
 $wad = Archive::read($file);
 
-$flat_renderer = new FlatRenderer();
-$patch_renderer = new PatchRenderer();
-$sprite_renderer = new SpriteGifRenderer();
-$texture_renderer = new TextureRenderer();
+$pal = DoomPalette::default();
+
+$flat_renderer = new FlatRenderer($pal);
+$patch_renderer = new PatchRenderer($pal);
+$sprite_renderer = new SpriteGifRenderer($pal);
+$texture_renderer = new TextureRenderer($pal);
 
 $basePath = getcwd() . '/output';
 
