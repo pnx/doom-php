@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Doom\Render;
 
+use Doom\Graphics\Palette;
 use Doom\Graphics\Patch;
 use GdImage;
 use InvalidArgumentException;
@@ -15,8 +16,6 @@ final class PatchRasterizer
 {
     /**
      * Draws a patch onto an existing image at a given origin, clipped to the destination bounds.
-     *
-     * @param array<int, array{0: int, 1: int, 2: int}> $palette
      */
     public static function drawPatch(
         GdImage $image,
@@ -25,7 +24,7 @@ final class PatchRasterizer
         int $originY,
         int $clipWidth,
         int $clipHeight,
-        array $palette,
+        Palette $palette,
         string $targetName,
     ): void {
         for ($column = 0; $column < $patch->width; $column++) {
@@ -65,7 +64,7 @@ final class PatchRasterizer
                     }
 
                     $paletteIndex = ord($pixels[$offset]);
-                    [$red, $green, $blue] = $palette[$paletteIndex];
+                    [$red, $green, $blue] = $palette->colorAt($paletteIndex);
                     $color = ($red << 16) | ($green << 8) | $blue;
 
                     if (imagesetpixel($image, $x, $y, $color) !== true) {

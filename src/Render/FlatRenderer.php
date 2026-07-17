@@ -6,10 +6,11 @@ namespace Doom\Render;
 
 use Doom\Graphics\Flat;
 use Doom\Graphics\DoomPalette;
+use Doom\Graphics\Palette;
 use GdImage;
 use InvalidArgumentException;
 use RuntimeException;
-use function strlen, ord, count, array_key_exists, is_string, is_array, is_int;
+use function strlen, ord, is_string;
 
 class FlatRenderer
 {
@@ -17,8 +18,7 @@ class FlatRenderer
     private const int HEIGHT = 64;
     private const PIXEL_COUNT = self::WIDTH * self::HEIGHT;
 
-    /** @var array<int, array{0: int, 1: int, 2: int}> */
-    private readonly array $palette;
+    private readonly Palette $palette;
 
     /**
      * @param array<int, array{0: int, 1: int, 2: int}>|null $palette
@@ -26,8 +26,8 @@ class FlatRenderer
     public function __construct(?array $palette = null)
     {
         $this->palette = $palette === null
-            ? DoomPalette::default()->toArray()
-            : self::normalizePalette($palette);
+            ? DoomPalette::default()
+            : new Palette($palette);
     }
 
     /**
@@ -129,7 +129,7 @@ class FlatRenderer
             for ($x = 0; $x < self::WIDTH; $x++) {
                 $pixelIndex = ($y * self::WIDTH) + $x;
                 $paletteIndex = ord($flat->pixels[$pixelIndex]);
-                [$r, $g, $b] = $this->palette[$paletteIndex];
+                [$r, $g, $b] = $this->palette->colorAt($paletteIndex);
                 $color = ($r << 16) | ($g << 8) | $b;
 
                 if (imagesetpixel($image, $x, $y, $color) !== true) {
@@ -155,59 +155,4 @@ class FlatRenderer
         }
     }
 
-    /**
-     * @param array<int, mixed> $palette
-     * @return array<int, array{0: int, 1: int, 2: int}>
-     */
-    private static function normalizePalette(array $palette): array
-    {
-        if (count($palette) !== 256) {
-            throw new InvalidArgumentException('Palette must contain exactly 256 colors.');
-        }
-
-        $normalized = [];
-
-        for ($index = 0; $index < 256; $index++) {
-            if (! array_key_exists($index, $palette)) {
-                throw new InvalidArgumentException('Palette must have contiguous indexes from 0 to 255.');
-            }
-
-            $normalized[$index] = self::normalizeColor($palette[$index], $index);
-        }
-
-        return $normalized;
-    }
-
-    /**
-     * @param mixed $color
-     * @return array{0: int, 1: int, 2: int}
-     */
-    private static function normalizeColor(mixed $color, int $index): array
-    {
-        if (! is_array($color) || count($color) !== 3) {
-            throw new InvalidArgumentException("Palette color at index {$index} must be an RGB triplet.");
-        }
-
-        $channels = array_values($color);
-
-        return [
-            self::normalizeChannel($channels[0], $index, 0),
-            self::normalizeChannel($channels[1], $index, 1),
-            self::normalizeChannel($channels[2], $index, 2),
-        ];
-    }
-
-    /**
-     * @param mixed $channel
-     */
-    private static function normalizeChannel(mixed $channel, int $index, int $channelIndex): int
-    {
-        if (! is_int($channel) || $channel < 0 || $channel > 255) {
-            throw new InvalidArgumentException(
-                "Palette channel {$channelIndex} at color index {$index} must be an int between 0 and 255.",
-            );
-        }
-
-        return $channel;
-    }
 }

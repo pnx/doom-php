@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Doom\Render;
 
 use Doom\Graphics\DoomPalette;
+use Doom\Graphics\Palette;
 use Doom\Graphics\Patch;
 use Doom\Graphics\Texture;
 use Doom\Graphics\TexturePatch;
 use GdImage;
 use InvalidArgumentException;
 use RuntimeException;
-use function is_int, is_array, is_string, count, array_key_exists;
+use function is_array, is_int, is_string, count, array_key_exists;
 
 class TextureRenderer
 {
-    /** @var array<int, array{0: int, 1: int, 2: int}> */
-    private readonly array $palette;
+    private readonly Palette $palette;
 
     /**
      * @param array<int, array{0: int, 1: int, 2: int}>|null $palette
@@ -24,8 +24,8 @@ class TextureRenderer
     public function __construct(?array $palette = null)
     {
         $this->palette = $palette === null
-            ? DoomPalette::default()->toArray()
-            : self::normalizePalette($palette);
+            ? DoomPalette::default()
+            : new Palette($palette);
     }
 
     /**
@@ -205,29 +205,6 @@ class TextureRenderer
         if (! extension_loaded('gd')) {
             throw new RuntimeException('GD extension is required to render textures.');
         }
-    }
-
-    /**
-     * @param array<int, mixed> $palette
-     * @return array<int, array{0: int, 1: int, 2: int}>
-     */
-    private static function normalizePalette(array $palette): array
-    {
-        if (count($palette) !== 256) {
-            throw new InvalidArgumentException('Palette must contain exactly 256 colors.');
-        }
-
-        $normalized = [];
-
-        for ($index = 0; $index < 256; $index++) {
-            if (! array_key_exists($index, $palette)) {
-                throw new InvalidArgumentException('Palette must have contiguous indexes from 0 to 255.');
-            }
-
-            $normalized[$index] = self::normalizeColor($palette[$index], "palette color {$index}");
-        }
-
-        return $normalized;
     }
 
     /**
