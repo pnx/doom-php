@@ -106,6 +106,7 @@ final class Palette implements ArrayAccess, Arrayable
     /**
      * @param array<int, array{0:int,1:int,2:int}> $colors
      * @return array<int, array{0:int,1:int,2:int}>
+     * @throws InvalidArgumentException
      */
     private static function normalizeColors(array $colors): array
     {
@@ -131,6 +132,9 @@ final class Palette implements ArrayAccess, Arrayable
         return $normalized;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     private static function normalizeChannel(mixed $channel, int $index, int $channelIndex): int
     {
         if (! is_int($channel) || $channel < 0 || $channel > 255) {
