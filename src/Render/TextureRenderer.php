@@ -11,6 +11,7 @@ use Doom\Graphics\TexturePatch;
 use GdImage;
 use InvalidArgumentException;
 use RuntimeException;
+use function is_int, is_array, is_string, count, array_key_exists;
 
 class TextureRenderer
 {

@@ -7,6 +7,7 @@ namespace Doom\Render;
 use GdImage;
 use InvalidArgumentException;
 use RuntimeException;
+use function strlen, ord, chr;
 
 final class AnimatedGifBuilder
 {

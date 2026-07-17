@@ -9,6 +9,8 @@ use GdImage;
 use InvalidArgumentException;
 use RuntimeException;
 
+use function ord, is_array, is_int, is_string, strlen;
+
 final class PatchRasterizer
 {
     /**

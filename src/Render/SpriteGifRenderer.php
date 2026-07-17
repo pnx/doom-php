@@ -10,6 +10,7 @@ use Doom\Graphics\Sprite;
 use GdImage;
 use InvalidArgumentException;
 use RuntimeException;
+use function is_array, is_int, strlen, count, array_key_exists;
 
 class SpriteGifRenderer
 {
