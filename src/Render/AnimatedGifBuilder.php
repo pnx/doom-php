@@ -20,11 +20,11 @@ final class AnimatedGifBuilder
             throw new InvalidArgumentException('Animated GIF requires at least one frame.');
         }
 
-        if ($delayCentiseconds < 0 || $delayCentiseconds > 65535) {
+        if ($delayCentiseconds < 0 || $delayCentiseconds > 65_535) {
             throw new InvalidArgumentException('GIF delay must be between 0 and 65535 centiseconds.');
         }
 
-        if ($loopCount < 0 || $loopCount > 65535) {
+        if ($loopCount < 0 || $loopCount > 65_535) {
             throw new InvalidArgumentException('GIF loop count must be between 0 and 65535.');
         }
 

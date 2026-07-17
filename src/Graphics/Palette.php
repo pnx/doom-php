@@ -32,6 +32,11 @@ final class Palette implements ArrayAccess, Arrayable
         $this->colors = self::normalizeColors($colors);
     }
 
+    /**
+     * Load a palette from a byte stream.
+     *
+     * @param string $bytes must be exactly 768 bytes.
+     */
     public static function fromBytes(string $bytes): self
     {
         if (strlen($bytes) !== self::PALETTE_BYTES) {
@@ -53,6 +58,8 @@ final class Palette implements ArrayAccess, Arrayable
     }
 
     /**
+     * Get the color at the specific index
+     *
      * @return array{0:int,1:int,2:int}
      */
     public function colorAt(int $index): array

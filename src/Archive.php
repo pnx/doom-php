@@ -83,7 +83,7 @@ class Archive
     {
         return $this->directory
             ->between('S_START', 'S_END')
-            ->filter(fn (ArchiveEntry $e) => $e->size > 0)
+            ->filter(static fn (ArchiveEntry $e) => $e->size > 0)
             ->map(fn (ArchiveEntry $e) => Sprite::read(
                 $e->name,
                 $this->readEntry($e),
@@ -97,7 +97,7 @@ class Archive
     {
         return $this->directory
             ->between('F_START', 'F_END')
-            ->filter(fn (ArchiveEntry $e) => $e->size > 0)
+            ->filter(static fn (ArchiveEntry $e) => $e->size > 0)
             ->map(fn (ArchiveEntry $e) => new Flat(
                 name: $e->name,
                 pixels: $this->readEntryString($e),
