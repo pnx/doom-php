@@ -33,7 +33,12 @@ class FlatRenderer
     /**
      * Renders a flat to PNG bytes.
      */
-    public function toPng(Flat $flat, int $compression = -1): string
+    public function toPng(
+        Flat $flat,
+        int $compression = -1,
+        ?int $targetWidth = null,
+        ?int $targetHeight = null,
+    ): string
     {
         if ($compression < -1 || $compression > 9) {
             throw new InvalidArgumentException('PNG compression must be between -1 and 9.');
@@ -42,6 +47,8 @@ class FlatRenderer
         return $this->encode(
             flat: $flat,
             format: 'PNG',
+            targetWidth: $targetWidth,
+            targetHeight: $targetHeight,
             encoder: static fn (GdImage $image): bool => imagepng($image, null, $compression),
         );
     }
@@ -49,7 +56,12 @@ class FlatRenderer
     /**
      * Renders a flat to JPEG bytes.
      */
-    public function toJpeg(Flat $flat, int $quality = 90): string
+    public function toJpeg(
+        Flat $flat,
+        int $quality = 90,
+        ?int $targetWidth = null,
+        ?int $targetHeight = null,
+    ): string
     {
         if ($quality < 0 || $quality > 100) {
             throw new InvalidArgumentException('JPEG quality must be between 0 and 100.');
@@ -58,6 +70,8 @@ class FlatRenderer
         return $this->encode(
             flat: $flat,
             format: 'JPEG',
+            targetWidth: $targetWidth,
+            targetHeight: $targetHeight,
             encoder: static fn (GdImage $image): bool => imagejpeg($image, null, $quality),
         );
     }
@@ -65,11 +79,18 @@ class FlatRenderer
     /**
      * @param callable(GdImage): bool $encoder
      */
-    private function encode(Flat $flat, string $format, callable $encoder): string
+    private function encode(
+        Flat $flat,
+        string $format,
+        ?int $targetWidth,
+        ?int $targetHeight,
+        callable $encoder,
+    ): string
     {
         self::assertGdAvailable();
 
         $image = $this->renderImage($flat);
+        $image = FixedDimensionScaler::scale($image, $targetWidth, $targetHeight, 'flat');
         $bufferLevel = ob_get_level();
 
         try {

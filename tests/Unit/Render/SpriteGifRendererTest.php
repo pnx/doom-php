@@ -167,6 +167,24 @@ describe('SpriteGifRenderer', function () {
         expect(substr_count($gif, $gce))->toBe(2);
     });
 
+    it('renders sprite GIF to fixed dimensions when target size is provided', function () {
+        sprite_gif_test_skip_if_gd_missing($this);
+
+        $renderer = new SpriteGifRenderer();
+        $sprites = [
+            new Sprite('TROOA1', 'TROO', 'A', 1, null, null, sprite_gif_test_patch(1)),
+            new Sprite('TROOB1', 'TROO', 'B', 1, null, null, sprite_gif_test_patch(2)),
+        ];
+
+        $gif = $renderer->toGif($sprites, 50, 6, 4);
+        $info = getimagesizefromstring($gif);
+
+        expect($info)->toBeArray();
+        expect($info[0])->toBe(6)
+            ->and($info[1])->toBe(4)
+            ->and($info[2])->toBe(IMAGETYPE_GIF);
+    });
+
     it('throws when sprites have mixed base names', function () {
         $renderer = new SpriteGifRenderer();
 
@@ -177,5 +195,17 @@ describe('SpriteGifRenderer', function () {
 
         expect(fn () => $renderer->toGif($sprites, 50))
             ->toThrow(InvalidArgumentException::class, 'share one 4-char base name');
+    });
+
+    it('throws when only one fixed GIF dimension is provided', function () {
+        sprite_gif_test_skip_if_gd_missing($this);
+
+        $renderer = new SpriteGifRenderer();
+        $sprites = [
+            new Sprite('TROOA1', 'TROO', 'A', 1, null, null, sprite_gif_test_patch(1)),
+        ];
+
+        expect(fn () => $renderer->toGif($sprites, 50, 6, null))
+            ->toThrow(InvalidArgumentException::class, 'sprite GIF target width and height must both be provided.');
     });
 });

@@ -29,7 +29,12 @@ class SpriteGifRenderer
     /**
      * @param Sprite[] $sprites
      */
-    public function toGif(array $sprites, int $delayCentiseconds = 50): string
+    public function toGif(
+        array $sprites,
+        int $delayCentiseconds = 50,
+        ?int $targetWidth = null,
+        ?int $targetHeight = null,
+    ): string
     {
         self::assertGdAvailable();
 
@@ -38,7 +43,8 @@ class SpriteGifRenderer
         $gdFrames = [];
 
         foreach ($framesWithOrigins as $frame) {
-            $gdFrames[] = $this->renderFrame($frame, $frame['canvas_width'], $frame['canvas_height']);
+            $rendered = $this->renderFrame($frame, $frame['canvas_width'], $frame['canvas_height']);
+            $gdFrames[] = FixedDimensionScaler::scale($rendered, $targetWidth, $targetHeight, 'sprite GIF');
         }
 
         return AnimatedGifBuilder::fromFrames($gdFrames, $delayCentiseconds, 0);

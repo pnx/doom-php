@@ -28,7 +28,12 @@ class PatchRenderer
     /**
      * Renders a patch to PNG bytes with transparent background.
      */
-    public function toPng(Patch $patch, int $compression = -1): string
+    public function toPng(
+        Patch $patch,
+        int $compression = -1,
+        ?int $targetWidth = null,
+        ?int $targetHeight = null,
+    ): string
     {
         if ($compression < -1 || $compression > 9) {
             throw new InvalidArgumentException('PNG compression must be between -1 and 9.');
@@ -38,6 +43,8 @@ class PatchRenderer
             patch: $patch,
             format: 'PNG',
             background: null,
+            targetWidth: $targetWidth,
+            targetHeight: $targetHeight,
             encoder: static fn (GdImage $image): bool => imagepng($image, null, $compression),
         );
     }
@@ -47,7 +54,13 @@ class PatchRenderer
      *
      * @param array{0: int, 1: int, 2: int} $background
      */
-    public function toJpeg(Patch $patch, int $quality = 90, array $background = [0, 0, 0]): string
+    public function toJpeg(
+        Patch $patch,
+        int $quality = 90,
+        array $background = [0, 0, 0],
+        ?int $targetWidth = null,
+        ?int $targetHeight = null,
+    ): string
     {
         if ($quality < 0 || $quality > 100) {
             throw new InvalidArgumentException('JPEG quality must be between 0 and 100.');
@@ -57,6 +70,8 @@ class PatchRenderer
             patch: $patch,
             format: 'JPEG',
             background: self::normalizeBackground($background),
+            targetWidth: $targetWidth,
+            targetHeight: $targetHeight,
             encoder: static fn (GdImage $image): bool => imagejpeg($image, null, $quality),
         );
     }
@@ -65,11 +80,19 @@ class PatchRenderer
      * @param array{0: int, 1: int, 2: int}|null $background
      * @param callable(GdImage): bool $encoder
      */
-    private function encode(Patch $patch, string $format, ?array $background, callable $encoder): string
+    private function encode(
+        Patch $patch,
+        string $format,
+        ?array $background,
+        ?int $targetWidth,
+        ?int $targetHeight,
+        callable $encoder,
+    ): string
     {
         self::assertGdAvailable();
 
         $image = $this->renderImage($patch, $background);
+        $image = FixedDimensionScaler::scale($image, $targetWidth, $targetHeight, 'patch');
         $bufferLevel = ob_get_level();
 
         try {

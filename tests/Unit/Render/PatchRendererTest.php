@@ -77,6 +77,21 @@ describe('PatchRenderer', function () {
             ->and($info[2])->toBe(IMAGETYPE_JPEG);
     });
 
+    it('renders a patch to fixed PNG dimensions when target size is provided', function () {
+        patch_render_test_skip_if_gd_missing($this);
+
+        $renderer = new PatchRenderer();
+        $patch = patch_render_test_fixture_patch();
+
+        $png = $renderer->toPng($patch, -1, 6, 4);
+        $info = getimagesizefromstring($png);
+
+        expect($info)->toBeArray();
+        expect($info[0])->toBe(6)
+            ->and($info[1])->toBe(4)
+            ->and($info[2])->toBe(IMAGETYPE_PNG);
+    });
+
     it('applies the provided palette indexes when rendering', function () {
         patch_render_test_skip_if_gd_missing($this);
 
@@ -154,6 +169,16 @@ describe('PatchRenderer', function () {
 
         expect(fn () => $renderer->toPng($patch))
             ->toThrow(InvalidArgumentException::class, 'Patch width and height must be greater than zero.');
+    });
+
+    it('throws when fixed target dimensions are non-positive', function () {
+        patch_render_test_skip_if_gd_missing($this);
+
+        $renderer = new PatchRenderer();
+        $patch = patch_render_test_fixture_patch();
+
+        expect(fn () => $renderer->toPng($patch, -1, 0, 2))
+            ->toThrow(InvalidArgumentException::class, 'patch target width and height must be greater than zero.');
     });
 
     it('throws when palette size is not 256 colors', function () {

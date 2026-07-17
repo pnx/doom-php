@@ -32,7 +32,13 @@ class TextureRenderer
      *
      * @param array<int, Patch> $patchesByIndex
      */
-    public function toPng(Texture $texture, array $patchesByIndex, int $compression = -1): string
+    public function toPng(
+        Texture $texture,
+        array $patchesByIndex,
+        int $compression = -1,
+        ?int $targetWidth = null,
+        ?int $targetHeight = null,
+    ): string
     {
         if ($compression < -1 || $compression > 9) {
             throw new InvalidArgumentException('PNG compression must be between -1 and 9.');
@@ -43,6 +49,8 @@ class TextureRenderer
             patchesByIndex: $patchesByIndex,
             format: 'PNG',
             background: null,
+            targetWidth: $targetWidth,
+            targetHeight: $targetHeight,
             encoder: static fn (GdImage $image): bool => imagepng($image, null, $compression),
         );
     }
@@ -58,6 +66,8 @@ class TextureRenderer
         array $patchesByIndex,
         int $quality = 90,
         array $background = [0, 0, 0],
+        ?int $targetWidth = null,
+        ?int $targetHeight = null,
     ): string {
         if ($quality < 0 || $quality > 100) {
             throw new InvalidArgumentException('JPEG quality must be between 0 and 100.');
@@ -68,6 +78,8 @@ class TextureRenderer
             patchesByIndex: $patchesByIndex,
             format: 'JPEG',
             background: self::normalizeBackground($background),
+            targetWidth: $targetWidth,
+            targetHeight: $targetHeight,
             encoder: static fn (GdImage $image): bool => imagejpeg($image, null, $quality),
         );
     }
@@ -82,11 +94,14 @@ class TextureRenderer
         array $patchesByIndex,
         string $format,
         ?array $background,
+        ?int $targetWidth,
+        ?int $targetHeight,
         callable $encoder,
     ): string {
         self::assertGdAvailable();
 
         $image = $this->renderImage($texture, $patchesByIndex, $background);
+        $image = FixedDimensionScaler::scale($image, $targetWidth, $targetHeight, 'texture');
         $bufferLevel = ob_get_level();
 
         try {

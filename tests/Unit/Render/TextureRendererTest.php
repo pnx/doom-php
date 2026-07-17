@@ -89,6 +89,21 @@ describe('TextureRenderer', function () {
             ->and($info[2])->toBe(IMAGETYPE_JPEG);
     });
 
+    it('renders a texture to fixed PNG dimensions when target size is provided', function () {
+        texture_render_test_skip_if_gd_missing($this);
+
+        $renderer = new TextureRenderer();
+        $texture = texture_render_test_texture();
+
+        $png = $renderer->toPng($texture, [0 => texture_render_test_patch()], -1, 7, 3);
+        $info = getimagesizefromstring($png);
+
+        expect($info)->toBeArray();
+        expect($info[0])->toBe(7)
+            ->and($info[1])->toBe(3)
+            ->and($info[2])->toBe(IMAGETYPE_PNG);
+    });
+
     it('applies provided palette and texture patch placement', function () {
         texture_render_test_skip_if_gd_missing($this);
 
@@ -190,6 +205,16 @@ describe('TextureRenderer', function () {
 
         expect(fn () => $renderer->toJpeg($texture, [], 90, [0, 0]))
             ->toThrow(InvalidArgumentException::class, 'JPEG background must be an RGB triplet.');
+    });
+
+    it('throws when only one fixed target dimension is provided', function () {
+        texture_render_test_skip_if_gd_missing($this);
+
+        $renderer = new TextureRenderer();
+        $texture = texture_render_test_texture();
+
+        expect(fn () => $renderer->toPng($texture, [0 => texture_render_test_patch()], -1, 7, null))
+            ->toThrow(InvalidArgumentException::class, 'texture target width and height must both be provided.');
     });
 
     it('throws when resolved texture patch is not a Patch instance', function () {

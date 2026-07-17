@@ -70,6 +70,21 @@ describe('FlatRenderer', function () {
             ->and($info[2])->toBe(IMAGETYPE_JPEG);
     });
 
+    it('renders a flat to fixed PNG dimensions when target size is provided', function () {
+        render_test_skip_if_gd_missing($this);
+
+        $renderer = new FlatRenderer();
+        $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
+
+        $png = $renderer->toPng($flat, -1, 128, 32);
+        $info = getimagesizefromstring($png);
+
+        expect($info)->toBeArray();
+        expect($info[0])->toBe(128)
+            ->and($info[1])->toBe(32)
+            ->and($info[2])->toBe(IMAGETYPE_PNG);
+    });
+
     it('applies the provided palette indexes when rendering', function () {
         render_test_skip_if_gd_missing($this);
 
@@ -122,6 +137,16 @@ describe('FlatRenderer', function () {
 
         expect(fn () => new FlatRenderer($palette))
             ->toThrow(InvalidArgumentException::class, 'Palette must contain exactly 256 colors.');
+    });
+
+    it('throws when only one fixed target dimension is provided', function () {
+        render_test_skip_if_gd_missing($this);
+
+        $renderer = new FlatRenderer();
+        $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
+
+        expect(fn () => $renderer->toPng($flat, -1, 128, null))
+            ->toThrow(InvalidArgumentException::class, 'flat target width and height must both be provided.');
     });
 
     it('throws when a palette channel is outside 0-255', function () {
