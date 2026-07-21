@@ -10,18 +10,26 @@ Small PHP toolkit for reading Doom WAD files
 ## Install
 
 ```bash
-composer install
-```
-
-## Run tests
-
-```bash
-composer test
+composer require pnx/doom-wad-php
 ```
 
 ## Examples
 
 Check `examples` directory
+
+## Development
+
+### Install dependancies
+
+```bash
+composer install
+```
+
+### Run tests
+
+```bash
+composer test
+```
 
 ## References
 
