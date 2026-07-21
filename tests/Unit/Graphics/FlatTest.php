@@ -18,7 +18,7 @@ describe('Flat', function () use ($wad_path) {
     it('Archive::flats() returns all flats across multiple F_START/F_END blocks', function () use ($wad_path) {
         $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
-        expect($archive->flats())->toHaveCount(3);
+        expect($archive->flats())->toHaveCount(7);
     });
 
     it('Archive::flats() returns Flat instances with correct names and pixel sizes', function () use ($wad_path) {
@@ -26,7 +26,7 @@ describe('Flat', function () use ($wad_path) {
         $flats = $archive->flats();
 
         expect($flats->map(fn (Flat $f) => $f->name)->values()->all())
-            ->toBe(['OFADEA07', 'ODIAGA02', 'OBSKTB05']);
+            ->toBe(['BLOOD1', 'BLOOD2', 'BLOOD3', 'FWATER1', 'FWATER2', 'FWATER3', 'FWATER4']);
 
         $flats->each(fn (Flat $f) => expect(strlen($f->pixels))->toBe(4096));
     });

@@ -19,7 +19,7 @@ describe('TextureXList', function () use ($wad_path) {
     });
 
     it('contains the expected number of textures', function () {
-        expect($this->list)->toHaveCount(3);
+        expect($this->list)->toHaveCount(4);
     });
 
     it('contains Texture instances', function () {

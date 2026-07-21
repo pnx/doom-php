@@ -12,19 +12,26 @@ describe('Directory', function () use ($wad_path) {
     it('between() returns entries between named markers, excluding the markers', function () use ($wad_path) {
         $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
-        $patches = $archive->directory->between('P2_START', 'P2_END');
+        $patches = $archive->directory->between('P_START', 'P_END');
 
         expect($patches)->toBeInstanceOf(Directory::class)
-            ->toHaveCount(4);
+            ->toHaveCount(6);
 
-        expect($patches->pluck('name')->all())->toBe(['O19_1I_0', 'O19_1I_1', 'O19_18_1', 'O19_0U_1']);
+        expect($patches->pluck('name')->all())->toBe([
+            'SW4S0',
+            'SW4S1',
+            'W31_1',
+            'W46_38',
+            'AQSUPP05',
+            'AQSUPP01',
+        ]);
     });
 
     it('between() does not include the marker lumps themselves', function () use ($wad_path) {
         $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
-        $archive->directory->between('P2_START', 'P2_END')->each(function (ArchiveEntry $e) {
-            expect($e->name)->not->toBe('P2_START')->not->toBe('P2_END');
+        $archive->directory->between('P_START', 'P_END')->each(function (ArchiveEntry $e) {
+            expect($e->name)->not->toBe('P_START')->not->toBe('P_END');
         });
     });
 

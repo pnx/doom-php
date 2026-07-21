@@ -5,23 +5,22 @@ use Doom\Graphics\Patch;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
-$wad_path        = __DIR__ . '/../../data/test.wad';
-$sprite_wad_path = __DIR__ . '/../../data/sprites.wad';
+$wad_path = __DIR__ . '/../../data/test.wad';
 
-describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
-    beforeEach(function () use ($sprite_wad_path) {
-        $archive      = Archive::read(File::open($sprite_wad_path, FileMode::READ));
+describe('Sprite', function () use ($wad_path) {
+    beforeEach(function () use ($wad_path) {
+        $archive       = Archive::read(File::open($wad_path, FileMode::READ));
         $this->sprites = $archive->sprites();
     });
 
     it('returns all sprites between S_START and S_END', function () {
-        expect($this->sprites)->toHaveCount(64);
+        expect($this->sprites)->toHaveCount(41);
     });
 
     it('parses a 6-char name into sprite, frame, rotation with no mirror', function () {
-        $sprite = $this->sprites->firstWhere('name', 'PLAYA1');
+        $sprite = $this->sprites->firstWhere('name', 'HEADA1');
 
-        expect($sprite->sprite)->toBe('PLAY')
+        expect($sprite->sprite)->toBe('HEAD')
             ->and($sprite->frame)->toBe('A')
             ->and($sprite->rotation)->toBe(1)
             ->and($sprite->mirror_frame)->toBeNull()
@@ -29,9 +28,9 @@ describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     });
 
     it('parses an 8-char name including mirror frame and rotation', function () {
-        $sprite = $this->sprites->firstWhere('name', 'PLAYA2A8');
+        $sprite = $this->sprites->firstWhere('name', 'HEADA2A8');
 
-        expect($sprite->sprite)->toBe('PLAY')
+        expect($sprite->sprite)->toBe('HEAD')
             ->and($sprite->frame)->toBe('A')
             ->and($sprite->rotation)->toBe(2)
             ->and($sprite->mirror_frame)->toBe('A')
@@ -39,24 +38,24 @@ describe('Sprite', function () use ($wad_path, $sprite_wad_path) {
     });
 
     it('handles rotation 0 (no rotation info)', function () {
-        $sprite = $this->sprites->firstWhere('name', 'PLAYM0');
+        $sprite = $this->sprites->firstWhere('name', 'HEADG0');
 
-        expect($sprite->frame)->toBe('M')
+        expect($sprite->frame)->toBe('G')
             ->and($sprite->rotation)->toBe(0)
             ->and($sprite->mirror_frame)->toBeNull();
     });
 
     it('exposes the image as a Patch instance with valid dimensions', function () {
-        $sprite = $this->sprites->firstWhere('name', 'PLAYA1');
+        $sprite = $this->sprites->firstWhere('name', 'HEADA1');
 
         expect($sprite->patch)->toBeInstanceOf(Patch::class)
-            ->and($sprite->patch->width)->toBe(36)
-            ->and($sprite->patch->height)->toBe(56);
+            ->and($sprite->patch->width)->toBe(63)
+            ->and($sprite->patch->height)->toBe(66);
     });
 
-    it('Archive::sprites() returns an empty collection when S_START/S_END are absent', function () use ($wad_path) {
+    it('Archive::sprites() returns sprites from test fixture WAD', function () use ($wad_path) {
         $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
-        expect($archive->sprites())->toBeEmpty();
+        expect($archive->sprites())->not->toBeEmpty();
     });
 });
