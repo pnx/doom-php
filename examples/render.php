@@ -67,20 +67,17 @@ foreach ($wad->flats() as $flat) {
 }
 
 $pnames = $wad->patchTable();
-$patches_by_index = [];
 
 foreach ($pnames as $index => $patch_name) {
     printf("Patch: %s\n", $patch_name);
 
-    $entry = $wad->directory->byName($patch_name);
+    $patch = $wad->patch($patch_name);
 
-    if ($entry === null || $entry->size <= 0) {
+    if ($patch === null) {
         printf("  Skipped: no renderable lump found\n");
         continue;
     }
 
-    $patch = Patch::read($wad->readEntry($entry));
-    $patches_by_index[$index] = $patch;
     $output_path = $patch_output_dir . '/' . safe_output_name($patch_name, 'patch') . '.png';
 
     $png = $patch_renderer->toPng($patch);
@@ -96,8 +93,19 @@ foreach ($pnames as $index => $patch_name) {
 foreach ($wad->textureList() as $texture) {
     printf("Texture: %s\n", $texture->name);
 
+    $resolved_patches = [];
+    foreach ($texture->patches as $tex_patch) {
+        $resolved = $wad->resolveTexturePatch($tex_patch, $pnames);
+
+        if ($resolved === null) {
+            continue;
+        }
+
+        $resolved_patches[$placement->patch] = $resolved;
+    }
+
     $output_path = $texture_output_dir . '/' . safe_output_name($texture->name, 'texture') . '.png';
-    $png = $texture_renderer->toPng($texture, $patches_by_index);
+    $png = $texture_renderer->toPng($texture, $resolved_patches);
     $bytes = file_put_contents($output_path, $png);
 
     if ($bytes === false) {

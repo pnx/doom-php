@@ -6,8 +6,10 @@ declare(strict_types=1);
 namespace Doom;
 
 use Doom\Graphics\Flat;
+use Doom\Graphics\Patch;
 use Doom\Graphics\PatchTable;
 use Doom\Graphics\Sprite;
+use Doom\Graphics\TexturePatch;
 use Doom\Graphics\TextureXList;
 use Illuminate\Support\Collection;
 use Shufflingpixels\IO\Buffer;
@@ -74,6 +76,49 @@ class Archive
         return $entry !== null
             ? TextureXList::read($this->readEntry($entry))
             : new TextureXList();
+    }
+
+    /**
+     * Resolves and parses a patch lump by name.
+     */
+    public function patch(string $name): ?Patch
+    {
+        $entry = $this->directory->byName($name);
+
+        if ($entry === null || $entry->size <= 0) {
+            return null;
+        }
+
+        return Patch::read($this->readEntry($entry));
+    }
+
+    /**
+     * Returns true when a renderable patch lump exists for the given name.
+     */
+    public function hasPatch(string $name): bool
+    {
+        return $this->patch($name) !== null;
+    }
+
+    /**
+     * Resolves a texture patch placement to a Patch using PNAMES.
+     */
+    public function resolveTexturePatch(TexturePatch $texturePatch, ?PatchTable $patchTable = null): ?Patch
+    {
+        $table = $patchTable ?? $this->patchTable();
+        $patchName = $texturePatch->patchName($table);
+
+        return $patchName !== null
+            ? $this->patch($patchName)
+            : null;
+    }
+
+    /**
+     * Returns true when the texture patch can be resolved to a renderable patch lump.
+     */
+    public function isTexturePatchResolved(TexturePatch $texturePatch, ?PatchTable $patchTable = null): bool
+    {
+        return $this->resolveTexturePatch($texturePatch, $patchTable) !== null;
     }
 
     /**
