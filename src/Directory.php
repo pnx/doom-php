@@ -32,8 +32,10 @@ class Directory extends Collection
         $inside = false;
 
         return $this->filter(static function (ArchiveEntry $entry) use ($start, $end, &$inside) {
-            if ($entry->name === $start) { $inside = true;  return false; }
-            if ($entry->name === $end)   { $inside = false; return false; }
+            if ($entry->isMarker()) {
+                if ($entry->name === $start) { $inside = true;  return false; }
+                if ($entry->name === $end)   { $inside = false; return false; }
+            }
             return $inside;
         })->values();
     }
