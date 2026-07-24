@@ -79,6 +79,20 @@ class Archive
     }
 
     /**
+     * Parses all TEXTUREX lumps between $start and $end into textureXList
+     */
+    public function textureLists(int $start = 1, int $end = 2) : TextureXList
+    {
+        $textures = new TextureXList();
+
+        for ($i = $start; $i <= $end; $i++) {
+            $textures = $textures->merge($this->textureList($i));
+        }
+
+        return $textures;
+    }
+
+    /**
      * Resolves and parses a patch lump by name.
      */
     public function patch(string $name): ?Patch

@@ -61,6 +61,19 @@ describe('Archive', function () use ($wad_path) {
             ->toBeEmpty();
     });
 
+    it('returns merged textures from textureLists() across a lump range', function () use ($wad_path) {
+        $archive = Archive::read(File::open($wad_path, FileMode::READ));
+
+        $texture1 = $archive->textureList(1);
+        $texture2 = $archive->textureList(2);
+        $merged = $archive->textureLists(1, 2);
+
+        expect($merged)->toBeInstanceOf(TextureXList::class);
+        expect($merged)->toHaveCount($texture1->count() + $texture2->count());
+        expect($merged->pluck('name')->all())
+            ->toBe(array_merge($texture1->pluck('name')->all(), $texture2->pluck('name')->all()));
+    });
+
     it('resolves a patch lump by name', function () use ($wad_path) {
         $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
