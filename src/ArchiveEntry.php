@@ -29,4 +29,12 @@ class ArchiveEntry
 
         return new self(name: $name, offset: $offset, size: $size);
     }
+
+    /**
+     * Marker lumps have zero size
+     */
+    public function isMarker() : bool
+    {
+        return $this->size < 1;
+    }
 }
