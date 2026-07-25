@@ -41,6 +41,57 @@ class Directory extends Collection
     }
 
     /**
+     * Returns entries inside one or more namespace marker blocks.
+     */
+    public function betweenNamespace(ArchiveNamespace $namespace): static
+    {
+        $depth = [];
+        $start_markers = [];
+        $end_markers = [];
+
+        foreach ($namespace->names() as $name) {
+            $depth[$name] = 0;
+            $start_markers["{$name}_START"] = $name;
+            $end_markers["{$name}_END"] = $name;
+        }
+
+        return $this->filter(static function (ArchiveEntry $entry) use (&$depth, $start_markers, $end_markers) {
+            if ($entry->isMarker()) {
+                if (isset($start_markers[$entry->name])) {
+                    $depth[$start_markers[$entry->name]]++;
+
+                    return false;
+                }
+
+                if (isset($end_markers[$entry->name])) {
+                    $key = $end_markers[$entry->name];
+                    if ($depth[$key] > 0) {
+                        $depth[$key]--;
+                    }
+
+                    return false;
+                }
+            }
+
+            return self::hasOpenNamespace($depth);
+        })->values();
+    }
+
+    /**
+     * @param array<string, int> $depth
+     */
+    private static function hasOpenNamespace(array $depth): bool
+    {
+        foreach ($depth as $value) {
+            if ($value > 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Reads num_lumps directory entries from the reader's current position.
      */
     public static function read(ReaderInterface $reader, int $num_lumps): self
