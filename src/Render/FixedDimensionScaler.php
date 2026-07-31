@@ -55,12 +55,12 @@ final class FixedDimensionScaler
             throw new RuntimeException("Unable to allocate transparent background for {$targetName} scaling.");
         }
 
-        // Pre-fill avoids artifacts in partially transparent regions during resampling.
+        // Pre-fill avoids artifacts in partially transparent regions during resizing.
         if (imagefilledrectangle($scaled, 0, 0, $targetWidth - 1, $targetHeight - 1, $transparent) !== true) {
             throw new RuntimeException("Unable to clear {$targetName} target canvas before scaling.");
         }
 
-        if (imagecopyresampled($scaled, $image, 0, 0, 0, 0, $targetWidth, $targetHeight, $sourceWidth, $sourceHeight) !== true) {
+        if (imagecopyresized($scaled, $image, 0, 0, 0, 0, $targetWidth, $targetHeight, $sourceWidth, $sourceHeight) !== true) {
             throw new RuntimeException("Unable to resize {$targetName} image.");
         }
 
