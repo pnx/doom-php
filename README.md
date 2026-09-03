@@ -1,4 +1,4 @@
-# doom-wad-php
+# doom-php
 
 Small PHP toolkit for reading Doom WAD files
 
