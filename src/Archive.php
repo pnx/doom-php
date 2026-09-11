@@ -136,12 +136,12 @@ class Archive
     }
 
     /**
-     * Returns all sprite lumps found between S_START and S_END namespace markers.
+     * Returns all sprite lumps found within the SPRITES namespace marker family.
      */
     public function sprites(): Collection
     {
         return $this->directory
-            ->between('S_START', 'S_END')
+            ->betweenNamespace(ArchiveNamespace::SPRITES)
             ->filter(static fn (ArchiveEntry $e) => $e->size > 0)
             ->map(fn (ArchiveEntry $e) => Sprite::read(
                 $e->name,
@@ -150,12 +150,12 @@ class Archive
     }
 
     /**
-     * Returns all flat lumps found between F_START and F_END namespace markers.
+     * Returns all flat lumps found within the FLAT namespace marker family.
      */
     public function flats(): Collection
     {
         return $this->directory
-            ->between('F_START', 'F_END')
+            ->betweenNamespace(ArchiveNamespace::FLAT)
             ->filter(static fn (ArchiveEntry $e) => $e->size > 0)
             ->map(fn (ArchiveEntry $e) => new Flat(
                 name: $e->name,
