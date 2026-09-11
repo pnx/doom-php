@@ -45,50 +45,34 @@ class Directory extends Collection
      */
     public function betweenNamespace(ArchiveNamespace $namespace): static
     {
-        $depth = [];
+        $depth = 0;
         $start_markers = [];
         $end_markers = [];
 
         foreach ($namespace->names() as $name) {
-            $depth[$name] = 0;
-            $start_markers["{$name}_START"] = $name;
-            $end_markers["{$name}_END"] = $name;
+            $start_markers["{$name}_START"] = true;
+            $end_markers["{$name}_END"] = true;
         }
 
         return $this->filter(static function (ArchiveEntry $entry) use (&$depth, $start_markers, $end_markers) {
             if ($entry->isMarker()) {
                 if (isset($start_markers[$entry->name])) {
-                    $depth[$start_markers[$entry->name]]++;
+                    $depth++;
 
                     return false;
                 }
 
                 if (isset($end_markers[$entry->name])) {
-                    $key = $end_markers[$entry->name];
-                    if ($depth[$key] > 0) {
-                        $depth[$key]--;
+                    if ($depth > 0) {
+                        $depth--;
                     }
 
                     return false;
                 }
             }
 
-            return self::hasOpenNamespace($depth);
+            return $depth > 0;
         })->values();
-    }
-
-    /**
-     * @param array<string, int> $depth
-     */
-    private static function hasOpenNamespace(array $depth): bool
-    {
-        foreach ($depth as $value) {
-            if ($value > 0) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
