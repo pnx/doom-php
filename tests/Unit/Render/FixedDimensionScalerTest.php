@@ -5,13 +5,6 @@ declare(strict_types=1);
 use Doom\Render\FixedDimensionScaler;
 use PHPUnit\Framework\TestCase;
 
-function fixed_dimension_scaler_test_skip_if_gd_missing(TestCase $test): void
-{
-    if (! extension_loaded('gd')) {
-        $test->markTestSkipped('GD extension is required for FixedDimensionScaler tests.');
-    }
-}
-
 function fixed_dimension_scaler_test_fixture_image(): GdImage
 {
     $image = imagecreatetruecolor(2, 1);
@@ -42,7 +35,7 @@ function fixed_dimension_scaler_test_rgb_at(GdImage $image, int $x, int $y): arr
 
 describe('FixedDimensionScaler', function () {
     it('uses nearest-neighbor pixel replication when scaling to target dimensions', function () {
-        fixed_dimension_scaler_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $source = fixed_dimension_scaler_test_fixture_image();
         $scaled = FixedDimensionScaler::scale($source, 4, 2, 'fixture');
@@ -58,7 +51,7 @@ describe('FixedDimensionScaler', function () {
     });
 
     it('returns the original image when no target dimensions are provided', function () {
-        fixed_dimension_scaler_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $source = fixed_dimension_scaler_test_fixture_image();
         $scaled = FixedDimensionScaler::scale($source, null, null, 'fixture');
@@ -67,7 +60,7 @@ describe('FixedDimensionScaler', function () {
     });
 
     it('throws when only one target dimension is provided', function () {
-        fixed_dimension_scaler_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $source = fixed_dimension_scaler_test_fixture_image();
 
@@ -76,7 +69,7 @@ describe('FixedDimensionScaler', function () {
     });
 
     it('throws when target dimensions are non-positive', function () {
-        fixed_dimension_scaler_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $source = fixed_dimension_scaler_test_fixture_image();
 

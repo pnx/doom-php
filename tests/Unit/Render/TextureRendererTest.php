@@ -9,14 +9,6 @@ use Doom\Graphics\Texture;
 use Doom\Graphics\TexturePatch;
 use Doom\Render\TextureRenderer;
 use Illuminate\Support\Collection;
-use PHPUnit\Framework\TestCase;
-
-function texture_render_test_skip_if_gd_missing(TestCase $test): void
-{
-    if (! extension_loaded('gd')) {
-        $test->markTestSkipped('GD extension is required for TextureRenderer tests.');
-    }
-}
 
 function texture_render_test_patch(): Patch
 {
@@ -55,7 +47,7 @@ function texture_render_test_custom_palette(): Palette
 
 describe('TextureRenderer', function () {
     it('renders a texture to PNG bytes', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
@@ -73,7 +65,7 @@ describe('TextureRenderer', function () {
     });
 
     it('renders a texture to JPEG bytes', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
@@ -91,7 +83,7 @@ describe('TextureRenderer', function () {
     });
 
     it('renders a texture to fixed PNG dimensions when target size is provided', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
@@ -106,7 +98,7 @@ describe('TextureRenderer', function () {
     });
 
     it('applies provided palette and texture patch placement', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(texture_render_test_custom_palette());
         $texture = texture_render_test_texture();
@@ -129,7 +121,7 @@ describe('TextureRenderer', function () {
     });
 
     it('uses the provided Doom palette when rendering', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
@@ -148,7 +140,7 @@ describe('TextureRenderer', function () {
     });
 
     it('keeps unresolved texture patches transparent in PNG output', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
@@ -165,7 +157,7 @@ describe('TextureRenderer', function () {
     });
 
     it('fills unresolved texture patches with JPEG background color', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
@@ -186,7 +178,7 @@ describe('TextureRenderer', function () {
     });
 
     it('throws when texture dimensions are invalid', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = new Texture(name: 'BAD', width: 0, height: 2, patches: []);
@@ -209,7 +201,7 @@ describe('TextureRenderer', function () {
     });
 
     it('throws when only one fixed target dimension is provided', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();
@@ -219,7 +211,7 @@ describe('TextureRenderer', function () {
     });
 
     it('throws when resolved texture patch is not a Patch instance', function () {
-        texture_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new TextureRenderer(DoomPalette::default());
         $texture = texture_render_test_texture();

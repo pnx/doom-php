@@ -6,14 +6,6 @@ use Doom\Graphics\Flat;
 use Doom\Graphics\DoomPalette;
 use Doom\Graphics\Palette;
 use Doom\Render\FlatRenderer;
-use PHPUnit\Framework\TestCase;
-
-function render_test_skip_if_gd_missing(TestCase $test): void
-{
-    if (! extension_loaded('gd')) {
-        $test->markTestSkipped('GD extension is required for FlatRenderer tests.');
-    }
-}
 
 function render_test_gradient_pixels(): string
 {
@@ -36,7 +28,7 @@ function render_test_palette_with_red_index_one(): Palette
 
 describe('FlatRenderer', function () {
     it('renders a flat to PNG bytes', function () {
-        render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
@@ -54,7 +46,7 @@ describe('FlatRenderer', function () {
     });
 
     it('renders a flat to JPEG bytes', function () {
-        render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
@@ -72,7 +64,7 @@ describe('FlatRenderer', function () {
     });
 
     it('renders a flat to fixed PNG dimensions when target size is provided', function () {
-        render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());
@@ -87,7 +79,7 @@ describe('FlatRenderer', function () {
     });
 
     it('applies the provided palette indexes when rendering', function () {
-        render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new FlatRenderer(render_test_palette_with_red_index_one());
         $flat = new Flat(name: 'TESTFLAT', pixels: "\x01" . str_repeat("\x00", 4095));
@@ -105,7 +97,7 @@ describe('FlatRenderer', function () {
     });
 
     it('uses the provided Doom palette when rendering', function () {
-        render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: "\x01" . str_repeat("\x00", 4095));
@@ -124,7 +116,7 @@ describe('FlatRenderer', function () {
     });
 
     it('throws when flat pixel data is not 4096 bytes', function () {
-        render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'BADFLAT', pixels: str_repeat("\x00", 4095));
@@ -139,7 +131,7 @@ describe('FlatRenderer', function () {
     });
 
     it('throws when only one fixed target dimension is provided', function () {
-        render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new FlatRenderer(DoomPalette::default());
         $flat = new Flat(name: 'TESTFLAT', pixels: render_test_gradient_pixels());

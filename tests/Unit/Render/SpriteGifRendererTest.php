@@ -7,14 +7,6 @@ use Doom\Graphics\Patch;
 use Doom\Graphics\Sprite;
 use Doom\Render\SpriteGifRenderer;
 use Illuminate\Support\Collection;
-use PHPUnit\Framework\TestCase;
-
-function sprite_gif_test_skip_if_gd_missing(TestCase $test): void
-{
-    if (! extension_loaded('gd')) {
-        $test->markTestSkipped('GD extension is required for SpriteGifRenderer tests.');
-    }
-}
 
 function sprite_gif_test_patch(int $colorIndex = 1): Patch
 {
@@ -133,7 +125,7 @@ describe('SpriteGifRenderer', function () {
     });
 
     it('renders an animated GIF with 0.5 second delay per frame', function () {
-        sprite_gif_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new SpriteGifRenderer(DoomPalette::default());
         $sprites = [
@@ -155,7 +147,7 @@ describe('SpriteGifRenderer', function () {
     });
 
     it('renders mirrored entries as additional frames', function () {
-        sprite_gif_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new SpriteGifRenderer(DoomPalette::default());
         $sprites = [
@@ -169,7 +161,7 @@ describe('SpriteGifRenderer', function () {
     });
 
     it('renders sprite GIF to fixed dimensions when target size is provided', function () {
-        sprite_gif_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new SpriteGifRenderer(DoomPalette::default());
         $sprites = [
@@ -199,7 +191,7 @@ describe('SpriteGifRenderer', function () {
     });
 
     it('throws when only one fixed GIF dimension is provided', function () {
-        sprite_gif_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new SpriteGifRenderer(DoomPalette::default());
         $sprites = [

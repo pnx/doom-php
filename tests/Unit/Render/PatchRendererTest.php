@@ -7,14 +7,6 @@ use Doom\Graphics\Palette;
 use Doom\Graphics\Patch;
 use Doom\Render\PatchRenderer;
 use Illuminate\Support\Collection;
-use PHPUnit\Framework\TestCase;
-
-function patch_render_test_skip_if_gd_missing(TestCase $test): void
-{
-    if (! extension_loaded('gd')) {
-        $test->markTestSkipped('GD extension is required for PatchRenderer tests.');
-    }
-}
 
 function patch_render_test_fixture_patch(): Patch
 {
@@ -43,7 +35,7 @@ function patch_render_test_custom_palette(): Palette
 
 describe('PatchRenderer', function () {
     it('renders a patch to PNG bytes', function () {
-        patch_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
@@ -61,7 +53,7 @@ describe('PatchRenderer', function () {
     });
 
     it('renders a patch to JPEG bytes', function () {
-        patch_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
@@ -79,7 +71,7 @@ describe('PatchRenderer', function () {
     });
 
     it('renders a patch to fixed PNG dimensions when target size is provided', function () {
-        patch_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
@@ -94,7 +86,7 @@ describe('PatchRenderer', function () {
     });
 
     it('applies the provided palette indexes when rendering', function () {
-        patch_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new PatchRenderer(patch_render_test_custom_palette());
         $patch = patch_render_test_fixture_patch();
@@ -117,7 +109,7 @@ describe('PatchRenderer', function () {
     });
 
     it('keeps empty patch columns transparent in PNG output', function () {
-        patch_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
@@ -134,7 +126,7 @@ describe('PatchRenderer', function () {
     });
 
     it('fills empty patch columns with JPEG background color', function () {
-        patch_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
@@ -163,7 +155,7 @@ describe('PatchRenderer', function () {
     });
 
     it('throws when patch dimensions are invalid', function () {
-        patch_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new PatchRenderer(DoomPalette::default());
         $patch = new Patch(width: 0, height: 2, left_offset: 0, top_offset: 0, columns: new Collection());
@@ -173,7 +165,7 @@ describe('PatchRenderer', function () {
     });
 
     it('throws when fixed target dimensions are non-positive', function () {
-        patch_render_test_skip_if_gd_missing($this);
+        test_skip_if_gd_missing($this);
 
         $renderer = new PatchRenderer(DoomPalette::default());
         $patch = patch_render_test_fixture_patch();
