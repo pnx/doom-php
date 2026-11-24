@@ -1,7 +1,8 @@
 {
     "name": "pnx/doom-php",
-    "version": "0.0.1",
+    "description": "Doom wad parsing library",
     "type": "library",
+    "license": "AGPL-3.0-or-later",
     "authors": [
         {
             "name": "Henrik Hautakoski",
@@ -25,11 +26,11 @@
         }
     },
     "require": {
-        "illuminate/collections": ">=10.0",
+        "illuminate/collections": "^10.0|^11.0|^12.0|^13.0",
         "shufflingpixels/php-io": "=0.0.5"
     },
     "suggest": {
         "ext-gd": "For rendering graphics to images"
     },
-    "minimum-stability": "dev"
+    "minimum-stability": "stable"
 }
