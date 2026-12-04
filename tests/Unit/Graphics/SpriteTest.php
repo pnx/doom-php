@@ -2,6 +2,8 @@
 
 use Doom\Archive;
 use Doom\Graphics\Patch;
+use Doom\Graphics\Sprite;
+use Shufflingpixels\IO\Buffer;
 use Shufflingpixels\IO\File;
 use Shufflingpixels\IO\FileMode;
 
@@ -57,5 +59,24 @@ describe('Sprite', function () use ($wad_path) {
         $archive = Archive::read(File::open($wad_path, FileMode::READ));
 
         expect($archive->sprites())->not->toBeEmpty();
+    });
+
+    it('skips non-sprite names in a sprite namespace', function () use ($wad_path) {
+        $source = Archive::read(File::open($wad_path, FileMode::READ));
+        $patch = $source->readEntryString($source->directory->byName('HEADA1'));
+        $names = ['SS_START', 'HEADA1', 'RP2_1', 'W73B_1', 'WLA128_1', 'S_END'];
+        $directory = '';
+        foreach ($names as $name) {
+            $marker = str_ends_with($name, '_START') || str_ends_with($name, '_END');
+            $directory .= pack('VVa8', $marker ? 0 : 12, $marker ? 0 : strlen($patch), $name);
+        }
+        $wad = new Buffer('PWAD' . pack('VV', count($names), 12 + strlen($patch)) . $patch . $directory);
+
+        expect(Archive::read($wad)->sprites()->pluck('name')->all())->toBe(['HEADA1']);
+    });
+
+    it('rejects invalid sprite names before reading a patch', function () {
+        expect(fn () => Sprite::read('RP2_1', new Buffer('')))
+            ->toThrow(InvalidArgumentException::class, 'Invalid sprite name: RP2_1');
     });
 });

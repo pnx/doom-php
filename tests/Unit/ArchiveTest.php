@@ -14,6 +14,30 @@ use Shufflingpixels\IO\FileMode;
 $wad_path = __DIR__ . '/../data/test.wad';
 
 describe('Archive', function () use ($wad_path) {
+    it('parses the namespaces and graphics in the marks fixture', function () {
+        $archive = Archive::read(File::open(__DIR__ . '/../data/marks.wad', FileMode::READ));
+
+        expect($archive->header->identification)->toBe('PWAD');
+        expect($archive->directory)->toHaveCount(27);
+
+        $flats = $archive->flats();
+        expect($flats->pluck('name')->all())->toBe([
+            'BLOOD1', 'BLOOD2', 'BLOOD3', 'CFMF09', 'CFMF05', 'CFMF07', 'CFMF10',
+        ]);
+        $flats->each(fn ($flat) => expect($flat->pixels)->toHaveLength(4096));
+        expect(hash('sha256', $flats->first()->pixels))
+            ->toBe('52f0b5988a456d30720dd19ae76f94dfd7a3d2329d144774ce71a8e694a0aa14');
+
+        expect($archive->sprites()->pluck('name')->all())->toBe(['SMRTA0', 'SMRTB0', 'SMRTC0', 'SMRTD0']);
+        expect($archive->patchTable()->all())->toBe(['AQSUPP05', 'AQSUPP01']);
+        $texture = $archive->textureList()->first();
+        expect($texture->name)->toBe('TEX1');
+        expect([$texture->width, $texture->height])->toBe([64, 128]);
+        expect($texture->patches)->toHaveCount(3);
+        foreach ($texture->patches as $patch) {
+            expect($archive->resolveTexturePatch($patch))->toBeInstanceOf(Patch::class);
+        }
+    });
     it('opens a WAD file and populates a directory', function () use ($wad_path) {
         $archive = Archive::read(File::open($wad_path, FileMode::READ));
 

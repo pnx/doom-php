@@ -136,13 +136,13 @@ class Archive
     }
 
     /**
-     * Returns all sprite lumps found within the SPRITES namespace marker family.
+     * Returns sprite-named lumps found within the SPRITES namespace marker family.
      */
     public function sprites(): Collection
     {
         return $this->directory
             ->betweenNamespace(ArchiveNamespace::SPRITES)
-            ->filter(static fn (ArchiveEntry $e) => $e->size > 0)
+            ->filter(static fn (ArchiveEntry $e) => $e->size > 0 && Sprite::isValidName($e->name))
             ->map(fn (ArchiveEntry $e) => Sprite::read(
                 $e->name,
                 $this->readEntry($e),

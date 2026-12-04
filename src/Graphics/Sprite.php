@@ -13,6 +13,11 @@ use function strlen, substr;
  */
 class Sprite
 {
+    public static function isValidName(string $name): bool
+    {
+        return preg_match('/^.{4}[A-Z][0-8](?:[A-Z][0-8])?$/D', $name) === 1;
+    }
+
     public function __construct(
         public readonly string  $name,            // raw lump name, e.g. 'TROOA2A8'
         public readonly string  $sprite,          // 4-char base name, e.g. 'TROO'
@@ -28,6 +33,10 @@ class Sprite
      */
     public static function read(string $name, ReadSeekerInterface $reader): self
     {
+        if (!self::isValidName($name)) {
+            throw new \InvalidArgumentException("Invalid sprite name: {$name}");
+        }
+
         return new self(
             name:            $name,
             sprite:          substr($name, 0, 4),
