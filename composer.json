@@ -30,7 +30,8 @@
         "shufflingpixels/php-io": "=0.0.5"
     },
     "suggest": {
-        "ext-gd": "For rendering graphics to images"
+        "ext-gd": "For rendering graphics to images",
+        "ext-zip": "For reading PK3, PK4, and ZIP packages"
     },
     "minimum-stability": "stable"
 }
